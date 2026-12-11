@@ -12,41 +12,61 @@ class APIController extends Controller
 {
     public function apiJDIH(){
         $data = [];
-        $dokumen = Document::translate()->whereIsActive(1)->get();
-        foreach($dokumen as $k => $v){
+        $dokumen = Document::translate()
+            ->with('rule_type', 'master_document')
+            ->whereIsActive(1)
+            ->where('master_document_id', Document::PERATURAN)
+            ->orderBy('documents.id', 'asc')
+            ->get();
+
+        foreach ($dokumen as $v) {
+            $tglPenetapan = $v->tanggal_penetapan ?: ($v->tanggal_pengundangan ?: $v->date);
+            $tglPengundangan = $v->tanggal_pengundangan ?: $tglPenetapan;
+            $tahunPengundangan = $tglPengundangan
+                ? \Carbon\Carbon::parse($tglPengundangan)->format('Y')
+                : ($v->year ?: null);
+
+            $jenisRaw = trim((string) ($v->jenis_bentuk_peraturan ?: ($v->rule_type->label ?? '')));
+            $jenis = $jenisRaw !== '' ? mb_strtoupper($jenisRaw, 'UTF-8') : null;
+
             $row_array = (object) [];
-            $row_array->masterDocument          = $v->master_document->label ?? '-'; // berisi jenis dokumen
-            $row_array->idData                  = $v->id; //berisi id dokumen
-            $row_array->tahun_pengundangan      = $v->api_tahun_pengundangan; //berisi tahun penetapan atau tahun terbit ex. 2019
-            $row_array->tanggal_pengundangan    = $v->api_tanggal_pengundangan; //berisi tahun bulan tanggal (YYYY-MM-DD) ex. 2019-04-22
-            $row_array->jenis                   = $v->api_jenis; //berisi jenis peraturan ex. Peraturan Daerah
-            $row_array->noPeraturan             = $v->api_no_peraturan; //berisi no peraturan ex. 24
-            $row_array->judul                   = $v->api_judul;
-            $row_array->noPanggil               = $v->api_no_panggil; //khusus untuk monografi/buku
-            $row_array->singkatanJenis          = $v->api_singkatan_jenis; //berisi singkatan dari jenis ex. Perda
-            $row_array->tempatTerbit            = $v->api_tempat_terbit; //berisi tempat terbit
-            $row_array->penerbit                = $v->api_penerbit; //untuk dokumen bertipe monografi
-            $row_array->deskripsiFisik          = $v->api_deskripsi_fisik; //khusus untuk monografi/buku
-            $row_array->sumber                  = $v->api_sumber; //Lembar daerah atau menyesuaikan
-            $row_array->subjek                  = $v->api_subjek; //Kata kunci dari dokumen hukum
-            $row_array->isbn                    = $v->api_isbn; //khusus untuk monografi/buku
-            $row_array->status                  = $v->api_status; //berisi status perundang undangan
-            $row_array->bahasa                  = $v->api_bahasa; //indonesia atau inggris
-            $row_array->bidangHukum             = $v->api_bidang_hukum; //pembidangan dokumen hukum
-            $row_array->teuBadan                = $v->api_teu_badan; //nama instansi terkait
-            $row_array->nomorIndukBuku          = $v->api_nomor_induk_buku; //khusus untuk monografi/buku
+            $row_array->masterDocument       = $v->master_document->label ?? 'Peraturan Hukum';
+            $row_array->idData               = $v->id;
+            $row_array->tahun_pengundangan   = $tahunPengundangan;
+            $row_array->tanggal_penetapan    = $tglPenetapan ?: null;
+            $row_array->tanggal_pengundangan = $tglPengundangan ?: null;
+            $row_array->jenis                = $jenis;
+            $row_array->noPeraturan          = $v->no_peraturan ?: null;
+            $row_array->judul                = (string) ($v->title ?? '');
+            $row_array->noPanggil            = '-';
+            $row_array->singkatanJenis       = $v->singkatan_bentuk_peraturan ?: ($v->rule_type->singkatan ?? '-');
+            $row_array->tempatTerbit         = $v->tempat_penetapan ?: ($v->tempat_terbit ?: '-');
+            $row_array->penerbit             = '-';
+            $row_array->deskripsiFisik       = '-';
+            $row_array->sumber               = $v->sumber ?: '-';
+            $row_array->subjek               = $v->subjek ?: '-';
+            $row_array->isbn                 = '-';
+            $row_array->status               = ((int) $v->status_berlaku === 0) ? 'Tidak Berlaku' : 'Berlaku';
+            $row_array->bahasa               = $v->bahasa ?: 'Indonesia';
+            $row_array->bidangHukum          = $v->bidang_hukum ?: '-';
+            $row_array->teuBadan             = $v->teu ?: '-';
+            $row_array->nomorIndukBuku       = '-';
 
             if ($v->pdf) {
-                $row_array->pdf                 = basename($v->pdf); //berisi nama file ex. peraturan.pdf, peraturan.docx
-                $row_array->urlDownload         = route('document-api.download', ['type' => 'pdf', 'id' => $v->id]); //berisi url dan nama file ex. domain.com/peraturan.pdf
-                //$row_array->urlDownload='http://jdih.instansi.go.id/ildis/www/storage/document/'.$file; //
+                $fileName = basename($v->pdf);
+                $row_array->fileDownload     = $fileName;
+                $row_array->pdf              = $fileName;
+                $row_array->urlDownload      = route('document-api.download', ['type' => 'pdf', 'id' => $v->id]);
+            } else {
+                $row_array->fileDownload     = null;
+                $row_array->urlDownload      = null;
             }
-            $row_array->urlDetailPeraturan      = url($v->permalink_document); //berisi link document
-            $row_array->operasi="4";
-            $row_array->display="1";
+            $row_array->urlDetailPeraturan   = url($v->permalink_document);
+            $row_array->operasi              = '4';
+            $row_array->display              = '1';
 
-            array_push($data, $row_array);
+            $data[] = $row_array;
         }
-        return response()->json($data);
+        return response()->json($data, 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 }
