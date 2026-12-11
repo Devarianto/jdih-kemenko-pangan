@@ -378,6 +378,20 @@ class PageController extends Controller
                     'news_desc_id' => '<p><strong>JAKARTA</strong> – Kementerian Koordinator Bidang Pangan menggelar Konsultasi Publik Rancangan Peraturan Menteri Koordinator Bidang Pangan tentang Tata Cara Penyusunan dan Penetapan Peta Jalan Perdagangan Karbon Nasional (PJPKN) di Jakarta pada Jumat, 6 November 2026.</p><p>Kegiatan ini merupakan tindak lanjut amanat Pasal 58 ayat (7) Peraturan Presiden Nomor 110 Tahun 2025, sekaligus forum lintas kementerian/lembaga dan mitra pembangunan untuk menjaring masukan publik serta memperkuat substansi regulasi sesuai prinsip <em>meaningful participation</em>.</p><p>Melalui tata kelola yang jelas dan kolaboratif, Pemerintah terus mendorong terwujudnya ekosistem perdagangan karbon nasional yang berintegritas dan berkualitas tinggi guna mendukung target pengendalian emisi gas rumah kaca nasional.</p>',
                     'news_desc_en' => '<p><strong>JAKARTA</strong> – The Coordinating Ministry for Food Affairs held a Public Consultation on the Draft Regulation of the Coordinating Minister for Food Affairs concerning Procedures for Drafting and Establishing the National Carbon Trading Roadmap (PJPKN) in Jakarta on Friday, November 6, 2026.</p><p>Implementing Article 58 paragraph (7) of Presidential Regulation Number 110 of 2025, the cross-ministerial forum gathered stakeholder input based on meaningful participation principles to build a high-integrity national carbon trading ecosystem.</p>',
                 ],
+                [
+                    'code' => 'aeLYg7KHCfw',
+                    'embed_type' => 'youtube',
+                    'embed_url' => 'https://www.youtube.com/embed/aeLYg7KHCfw',
+                    'date' => '2026-12-08',
+                    'thumb' => 'images/gallery/yt-policy-expose-fkk-2026-12-08.jpg',
+                    'slug' => 'policy-expose-forum-komunikasi-kebijakan-fkk-tahun-2026',
+                    'title_id' => 'Policy Expose Forum Komunikasi Kebijakan (FKK) Tahun 2026',
+                    'title_en' => 'Policy Expose of the 2026 Policy Communication Forum (FKK)',
+                    'gallery_desc_id' => 'Kementerian Koordinator Bidang Pangan berpartisipasi dalam kegiatan Policy Expose Forum Komunikasi Kebijakan (FKK) Tahun 2026 yang diselenggarakan oleh Badan Strategi Kebijakan Hukum, Kementerian Hukum, di Graha Pengayoman, Jakarta, Selasa (8/12/2026).',
+                    'gallery_desc_en' => 'The Coordinating Ministry for Food Affairs participated in the 2026 Policy Communication Forum (FKK) Policy Expose organized by the Legal Policy Strategy Agency, Ministry of Law, at Graha Pengayoman, Jakarta, on December 8, 2026.',
+                    'news_desc_id' => '<p><strong>JAKARTA</strong> – Kementerian Koordinator Bidang Pangan turut berpartisipasi dalam kegiatan <em>Policy Expose</em> Forum Komunikasi Kebijakan (FKK) Tahun 2026 yang diselenggarakan oleh Badan Strategi Kebijakan Hukum, Kementerian Hukum, pada Selasa, 8 Desember 2026 di Graha Pengayoman, Jakarta.</p><p>Kegiatan ini menjadi wadah kolaborasi lintas kementerian/lembaga dalam menyampaikan hasil kajian dan rekomendasi kebijakan berbasis bukti (<em>evidence-based policy</em>) terhadap tiga isu strategis nasional, yaitu ketahanan pangan, ketahanan energi, dan transformasi digital pemerintahan.</p><p>Melalui forum ini, diharapkan terbangun sinergi dan keterpaduan kebijakan antarinstansi guna mendukung perumusan kebijakan yang lebih efektif, terarah, dan berdampak bagi masyarakat dalam mewujudkan tata kelola pemerintahan yang semakin baik serta mendukung pencapaian Asta Cita.</p>',
+                    'news_desc_en' => '<p><strong>JAKARTA</strong> – The Coordinating Ministry for Food Affairs participated in the 2026 Policy Communication Forum (FKK) Policy Expose organized by the Legal Policy Strategy Agency, Ministry of Law, on Tuesday, December 8, 2026, at Graha Pengayoman, Jakarta.</p><p>This event served as a cross-ministerial collaboration platform to present research findings and evidence-based policy recommendations on three national strategic issues: food security, energy security, and government digital transformation.</p><p>Through this forum, stronger inter-agency policy synergy and alignment are expected to support more effective, targeted, and impactful policymaking for the public.</p>',
+                ],
             ];
 
             $galeriClassId = \DB::table('video_classifications')->where('code', 'galeri')->value('id') ?: 1;
@@ -448,9 +462,9 @@ class PageController extends Controller
                     $n->is_active = 1;
                     $n->save();
 
-                    $embedHtml = '<div style="margin:24px auto;max-width:420px;text-align:center;">'
-                        . '<iframe src="' . $reel['embed_url'] . '" width="100%" height="640" frameborder="0" scrolling="no" allowtransparency="true" allowfullscreen style="border-radius:12px;border:1px solid #e2e8f0;background:#fff;"></iframe>'
-                        . '</div>';
+                    $embedHtml = ($reel['embed_type'] ?? 'instagram') === 'youtube'
+                        ? '<div style="margin:24px auto;max-width:420px;text-align:center;"><iframe width="100%" height="640" src="' . $reel['embed_url'] . '" title="' . e($reel['title_id']) . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="border-radius:12px;border:1px solid #e2e8f0;background:#000;"></iframe></div>'
+                        : '<div style="margin:24px auto;max-width:420px;text-align:center;"><iframe src="' . $reel['embed_url'] . '" width="100%" height="640" frameborder="0" scrolling="no" allowtransparency="true" allowfullscreen style="border-radius:12px;border:1px solid #e2e8f0;background:#fff;"></iframe></div>';
 
                     \DB::table('news_lang')->insertOrIgnore([
                         [
