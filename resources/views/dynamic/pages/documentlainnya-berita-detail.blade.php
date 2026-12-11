@@ -12,6 +12,21 @@
       </div>
       <div class="content-pages">
         {!! $news->description !!}
+        @if(!empty($relatedVideo) && !empty($relatedVideo->embed_url))
+          @php $isIg = str_contains($relatedVideo->embed_url, 'instagram.com'); @endphp
+          <div style="margin:24px auto;max-width:420px;text-align:center;">
+            <iframe
+              src="{{ $relatedVideo->embed_url }}"
+              width="100%"
+              height="640"
+              title="{{ $relatedVideo->translated('title') }}"
+              frameborder="0"
+              @if($isIg) scrolling="no" allowtransparency="true" @else allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" @endif
+              allowfullscreen
+              style="border-radius:12px;border:1px solid #e2e8f0;background:{{ $isIg ? '#fff' : '#000' }};">
+            </iframe>
+          </div>
+        @endif
       </div>
       <div class="detail-pages--top bottom-version">
         <a href="{{ $menu->permalink }}" class="back">{{ lang::translate('news.back-to-news') }}</a>

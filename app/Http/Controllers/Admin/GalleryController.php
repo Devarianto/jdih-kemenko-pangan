@@ -105,7 +105,7 @@ class GalleryController extends Controller
 
     public function listingOrderDefault($res)
     {
-        return $res->orderBy('sort_id', 'asc')->orderBy('date', 'desc');
+        return $res->orderBy('date', 'desc')->orderBy('id', 'desc');
     }
 
     public function formRes()
@@ -246,8 +246,8 @@ class GalleryController extends Controller
         }
 
         // Set default sort_id jika kosong
-        if (empty($post['main']['sort_id'])) {
-            $post['main']['sort_id'] = (Gallery::max('sort_id') ?? 0) + 1;
+        if (!isset($post['main']['sort_id']) || $post['main']['sort_id'] === '') {
+            $post['main']['sort_id'] = 0;
         }
 
         return $post;

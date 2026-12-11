@@ -667,8 +667,22 @@ class PageController extends Controller
             ->get()
             ->sortByDesc('date')
             ->values();
+
+        $relatedVideo = null;
+        if (stripos((string) $news->description, '<iframe') === false && !empty($news->date)) {
+            $newsTitleNorm = mb_strtolower(trim((string) $news->translated('title')));
+            $candidates = Gallery::translate()->whereIsActive(1)->where('type', 'video')->where('date', $news->date)->get();
+            foreach ($candidates as $cand) {
+                $candTitleNorm = mb_strtolower(trim((string) $cand->translated('title')));
+                similar_text($newsTitleNorm, $candTitleNorm, $pct);
+                if ($pct >= 55 || ($newsTitleNorm !== '' && $candTitleNorm !== '' && (str_contains($newsTitleNorm, $candTitleNorm) || str_contains($candTitleNorm, $newsTitleNorm)))) {
+                    $relatedVideo = $cand;
+                    break;
+                }
+            }
+        }
             
-        return view('dynamic.pages.documentlainnya-berita-detail', compact('news', 'menu', 'others'));
+        return view('dynamic.pages.documentlainnya-berita-detail', compact('news', 'menu', 'others', 'relatedVideo'));
     }
 
     public function getInformasiKamusHukum($menu)
