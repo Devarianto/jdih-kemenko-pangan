@@ -532,9 +532,9 @@ class PageController extends Controller
         }
         
         if (request()->query('sort') == 'oldest') {
-            $galleries = $galleries->orderBy('date', 'asc');
+            $galleries = $galleries->orderBy('date', 'asc')->orderBy('id', 'asc');
         } else {
-            $galleries = $galleries->orderBy('sort_id', 'asc')->orderBy('date', 'desc');
+            $galleries = $galleries->orderBy('date', 'desc')->orderBy('sort_id', 'asc')->orderBy('id', 'desc');
         }
         
         $galleries = $galleries->paginate(9);
