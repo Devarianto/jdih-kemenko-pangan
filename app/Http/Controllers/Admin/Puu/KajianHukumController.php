@@ -148,6 +148,10 @@ class KajianHukumController extends Controller
                     'class' => 'datepicker required'
                 ]
             ],
+            'year' => [
+                'label' => 'Tahun Terbit / Kajian',
+                'type' => 'number',
+            ],
             'subjek' => [
                 'label' => 'Subjek Kajian',
                 'type' => 'text',

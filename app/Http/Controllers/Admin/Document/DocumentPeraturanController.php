@@ -232,9 +232,12 @@ class DocumentPeraturanController extends Controller
                 'multilang' => true
             ],
             'subjek' => [
-                'label' => 'Subjek',
+                'label' => 'Subjek (bisa beberapa kata kunci, pisahkan dengan koma atau tanda hubung -)',
                 'type' => 'text',
-                'multilang' => true
+                'multilang' => true,
+                'attributes' => [
+                    'placeholder' => 'Contoh: PANGAN, NERACA KOMODITAS, PENGADAAN BERAS',
+                ]
             ],
             'status_peraturan' => [
                 'label' => 'Status Peraturan',

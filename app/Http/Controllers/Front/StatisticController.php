@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Document;
 use App\Models\RuleType;
 use App\Models\Gallery;
+use App\Models\Visitor;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -623,5 +624,124 @@ class StatisticController extends Controller
             'total' => $formatted->count(),
             'data' => $formatted,
         ]);
+    }
+
+    /**
+     * Statistik 4 tipe utama dokumen hukum & statistik pengunjung yang mengakses dokumen hukum.
+     */
+    public static function getOverviewAndVisitorStats(): array
+    {
+        $typeGroups = [
+            [
+                'key' => 'peraturan',
+                'label' => 'Peraturan',
+                'ids' => [Document::PERATURAN],
+                'color' => '#2563eb',
+            ],
+            [
+                'key' => 'monografi',
+                'label' => 'Monografi',
+                'ids' => [Document::MONOGRAFI],
+                'color' => '#059669',
+            ],
+            [
+                'key' => 'artikel',
+                'label' => 'Artikel',
+                'ids' => [Document::JURNAL, Document::MAJALAH, Document::KLIPING],
+                'color' => '#d97706',
+            ],
+            [
+                'key' => 'putusan',
+                'label' => 'Putusan',
+                'ids' => [Document::PUTUSAN],
+                'color' => '#dc2626',
+            ],
+        ];
+
+        $rawAgg = Document::whereIsActive(1)
+            ->select(
+                'master_document_id',
+                DB::raw('COUNT(*) as doc_count'),
+                DB::raw('COALESCE(SUM(view_count), 0) as total_views'),
+                DB::raw('COALESCE(SUM(download_pdf_count), 0) as total_downloads')
+            )
+            ->groupBy('master_document_id')
+            ->get()
+            ->keyBy('master_document_id');
+
+        $fourTypes = [];
+        $totalFourTypes = 0;
+        foreach ($typeGroups as $grp) {
+            $count = 0;
+            $views = 0;
+            $downloads = 0;
+            foreach ($grp['ids'] as $mid) {
+                if (isset($rawAgg[$mid])) {
+                    $count += (int) $rawAgg[$mid]->doc_count;
+                    $views += (int) $rawAgg[$mid]->total_views;
+                    $downloads += (int) $rawAgg[$mid]->total_downloads;
+                }
+            }
+            $totalFourTypes += $count;
+            $fourTypes[] = [
+                'key' => $grp['key'],
+                'label' => $grp['label'],
+                'count' => $count,
+                'views' => $views,
+                'downloads' => $downloads,
+                'total_access' => $views + $downloads,
+                'color' => $grp['color'],
+            ];
+        }
+
+        // Tambahkan kategori Dokumen Pembentukan PUU untuk metrik akses dokumen
+        $puuIds = [
+            Document::PROGRAM_PENYUSUNAN,
+            Document::NASKAH_AKADEMIK,
+            Document::ANALISIS_EVALUASI,
+            Document::RISALAH_PEMBAHASAN,
+            Document::KAJIAN_HUKUM,
+            Document::RANCANGAN_PUU,
+        ];
+        $puuViews = 0;
+        $puuDownloads = 0;
+        foreach ($puuIds as $mid) {
+            if (isset($rawAgg[$mid])) {
+                $puuViews += (int) $rawAgg[$mid]->total_views;
+                $puuDownloads += (int) $rawAgg[$mid]->total_downloads;
+            }
+        }
+
+        $docAccess = array_merge($fourTypes, [[
+            'key' => 'pembentukan_puu',
+            'label' => 'Pembentukan PUU',
+            'count' => collect($puuIds)->sum(fn ($mid) => (int) ($rawAgg[$mid]->doc_count ?? 0)),
+            'views' => $puuViews,
+            'downloads' => $puuDownloads,
+            'total_access' => $puuViews + $puuDownloads,
+            'color' => '#7c3aed',
+        ]]);
+
+        $visitorSummary = VisitorController::getStats();
+        $visitorDaily = Visitor::orderBy('date', 'desc')
+            ->limit(14)
+            ->get(['date', 'visitor'])
+            ->reverse()
+            ->values()
+            ->map(function ($row) {
+                return [
+                    'date' => Carbon::parse($row->date)->format('d M'),
+                    'visitor' => (int) $row->visitor,
+                ];
+            })
+            ->toArray();
+
+        return [
+            'total_four_types' => $totalFourTypes,
+            'four_types' => $fourTypes,
+            'doc_access' => $docAccess,
+            'visitor_summary' => $visitorSummary,
+            'visitor_daily' => $visitorDaily,
+        ];
     }
 }

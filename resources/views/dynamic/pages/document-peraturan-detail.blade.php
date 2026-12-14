@@ -113,6 +113,10 @@
             <td>{{ date2string($document->tanggal_pengundangan) }}</td>
           </tr>
           <tr>
+            <th>{{ lang::translate('document.content.tahun-terbit') ?: 'Tahun Terbit' }}</th>
+            <td>{{ $document->year ?: ($document->tahun_terbit ?: ($document->tanggal_pengundangan ? \Carbon\Carbon::parse($document->tanggal_pengundangan)->year : ($document->tanggal_penetapan ? \Carbon\Carbon::parse($document->tanggal_penetapan)->year : '-'))) }}</td>
+          </tr>
+          <tr>
             <th>{{ lang::translate('document.content.sumber') }}</th>
             <td>{{ $document->translated('sumber') }}</td>
           </tr>

@@ -132,6 +132,10 @@ class RisalahPembahasanController extends Controller
                     'class' => 'datepicker required'
                 ]
             ],
+            'year' => [
+                'label' => 'Tahun Terbit / Pembahasan',
+                'type' => 'number',
+            ],
             'tempat_penetapan' => [
                 'label' => 'Tempat / Lokasi Pelaksanaan',
                 'type' => 'text',

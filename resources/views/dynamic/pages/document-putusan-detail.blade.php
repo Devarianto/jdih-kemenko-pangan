@@ -80,7 +80,7 @@
           </tr>
           <tr>
             <th>{{ lang::translate('document.content.tanggal-dibacakan') }}</th>
-            <td>{{ $document->tanggal_dibacakan ? num2string($document->tanggal_dibacakan) : '-' }}</td>
+            <td>{{ $document->tanggal_dibacakan_ddmmyyyy }}</td>
           </tr>
           @if(!empty($document->translated('pemohon')))
           <tr>

@@ -190,6 +190,25 @@
             width: 100% !important;
             padding-left: 0 !important;
           }
+          .overview-stat-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        .overview-stat-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 24px;
+        }
+        .overview-stat-card {
+          background: #ffffff;
+          border-radius: 10px;
+          border: 1px solid #e2e8f0;
+          padding: 20px;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        [data-theme="dark"] .overview-stat-card {
+          background: #111c2d !important;
+          border-color: #243247 !important;
         }
         [data-theme="dark"] .stat-filter-bar,
         [data-theme="dark"] #tableStatistikWrapper {
@@ -525,6 +544,90 @@
         </button>
       </div>
 
+      {{-- SECTION 2B: STATISTIK 4 TIPE DOKUMEN HUKUM & PENGUNJUNG MENGAKSES DOKUMEN HUKUM --}}
+      @if(isset($overviewStats))
+      <div class="overview-stat-section" style="margin-top: 60px;">
+        <div class="overview-stat-grid">
+          {{-- CARD A: 4 TIPE DOKUMEN HUKUM --}}
+          <div class="overview-stat-card" id="fourTypesChartWrapper">
+            <div class="middle__subtitle" style="margin-bottom: 16px;">
+              <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span style="width: 4px; height: 18px; background: #2563eb; border-radius: 2px;"></span>
+                Jumlah Seluruh Dokumen Hukum (4 Tipe)
+              </h5>
+              <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
+                Perbandingan koleksi Peraturan, Monografi, Artikel, dan Putusan (Total: {{ number_format($overviewStats['total_four_types'], 0, ',', '.') }} dokumen).
+              </p>
+            </div>
+            <div style="height: 290px; position: relative;">
+              <canvas id="fourTypesChart"></canvas>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px;">
+              @foreach($overviewStats['four_types'] as $ft)
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 12.5px;">
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                    <span style="width: 9px; height: 9px; border-radius: 50%; background: {{ $ft['color'] }};"></span>
+                    {{ $ft['label'] }}
+                  </span>
+                  <span style="font-weight: 700;">{{ number_format($ft['count'], 0, ',', '.') }}</span>
+                </div>
+              @endforeach
+            </div>
+          </div>
+
+          {{-- CARD B: PENGUNJUNG MENGAKSES DOKUMEN HUKUM --}}
+          <div class="overview-stat-card" id="docAccessChartWrapper">
+            <div class="middle__subtitle" style="margin-bottom: 16px;">
+              <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span style="width: 4px; height: 18px; background: #10b981; border-radius: 2px;"></span>
+                Pengunjung Mengakses Dokumen Hukum
+              </h5>
+              <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
+                Jumlah tayangan (view) &amp; unduhan (download) per kategori dokumen, serta total pengunjung portal ({{ number_format($overviewStats['visitor_summary']['total'] ?? 0, 0, ',', '.') }}).
+              </p>
+            </div>
+            <div style="height: 290px; position: relative;">
+              <canvas id="docAccessChart"></canvas>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px;">
+              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
+                <div style="font-size: 11px; color: #64748b;">Hari Ini</div>
+                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['today'] ?? 0, 0, ',', '.') }}</div>
+              </div>
+              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
+                <div style="font-size: 11px; color: #64748b;">Kemarin</div>
+                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['yesterday'] ?? 0, 0, ',', '.') }}</div>
+              </div>
+              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
+                <div style="font-size: 11px; color: #64748b;">Bulan Ini</div>
+                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['month'] ?? 0, 0, ',', '.') }}</div>
+              </div>
+              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
+                <div style="font-size: 11px; color: #64748b;">Total</div>
+                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['total'] ?? 0, 0, ',', '.') }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {{-- TREN HARIAN PENGUNJUNG PORTAL --}}
+        <div class="overview-stat-card" id="visitorTrendChartWrapper" style="margin-top: 24px;">
+          <div class="middle__subtitle" style="margin-bottom: 14px;">
+            <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <span style="width: 4px; height: 18px; background: #0ea5e9; border-radius: 2px;"></span>
+              Tren Kunjungan Harian Portal JDIH (14 Hari Terakhir)
+            </h5>
+            <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
+              Rekap jumlah pengunjung harian portal JDIH Kemenko Pangan langsung dari database.
+            </p>
+          </div>
+          <div style="height: 260px; position: relative;">
+            <canvas id="visitorTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+      @endif
+
       {{-- SECTION 3: TABEL MATRIKS PERBANDINGAN JENIS PERATURAN & TAHUN --}}
       <div class="matrix-section" style="margin-top: 60px;">
         <div class="middle__subtitle" style="margin-bottom: 20px;">
@@ -788,8 +891,12 @@
     <script>
       let chartPeraturan = null;
       let chartStatus = null;
+      let chartFourTypes = null;
+      let chartDocAccess = null;
+      let chartVisitorTrend = null;
       let currentStats = @json($stats);
       let currentMatrix = @json($matrix);
+      let currentOverviewStats = @json($overviewStats ?? null);
       let publicSearchTimer = null;
 
       let publicFilterState = {
@@ -805,6 +912,9 @@
       document.addEventListener("DOMContentLoaded", function() {
         initChartPeraturan(currentStats.by_type);
         initChartStatus(currentStats.by_year);
+        if (currentOverviewStats) {
+          initOverviewCharts(currentOverviewStats);
+        }
         bindFilterEvents();
         fetchPublicDocuments(1);
       });
@@ -836,7 +946,113 @@
             chartStatus.options.plugins.legend.labels.color = c.legend;
             chartStatus.update('none');
           }
+          [chartFourTypes, chartDocAccess, chartVisitorTrend].forEach((ch) => {
+            if (ch && ch.options && ch.options.scales) {
+              if (ch.options.scales.x && ch.options.scales.x.ticks) ch.options.scales.x.ticks.color = c.xTick;
+              if (ch.options.scales.y && ch.options.scales.y.ticks) ch.options.scales.y.ticks.color = c.yTick;
+              if (ch.options.scales.y && ch.options.scales.y.grid) ch.options.scales.y.grid.color = c.grid;
+            }
+            if (ch && ch.options && ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+              ch.options.plugins.legend.labels.color = c.legend;
+            }
+            if (ch) ch.update('none');
+          });
         }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+
+      function initOverviewCharts(ov) {
+        const tc = getStatChartColors();
+
+        const elFour = document.getElementById('fourTypesChart');
+        if (elFour && Array.isArray(ov.four_types)) {
+          if (chartFourTypes) chartFourTypes.destroy();
+          chartFourTypes = new Chart(elFour.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ov.four_types.map(i => i.label),
+              datasets: [{
+                label: 'Jumlah Dokumen',
+                data: ov.four_types.map(i => i.count),
+                backgroundColor: ov.four_types.map(i => i.color),
+                borderRadius: 6,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick, font: { size: 12, weight: '600' } } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        const elAccess = document.getElementById('docAccessChart');
+        if (elAccess && Array.isArray(ov.doc_access)) {
+          if (chartDocAccess) chartDocAccess.destroy();
+          chartDocAccess = new Chart(elAccess.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ov.doc_access.map(i => i.label),
+              datasets: [
+                {
+                  label: 'Dilihat (View)',
+                  data: ov.doc_access.map(i => i.views),
+                  backgroundColor: '#3b82f6',
+                  borderRadius: 5
+                },
+                {
+                  label: 'Diunduh (Download)',
+                  data: ov.doc_access.map(i => i.downloads),
+                  backgroundColor: '#10b981',
+                  borderRadius: 5
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick, font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { position: 'bottom', labels: { color: tc.legend } } }
+            }
+          });
+        }
+
+        const elTrend = document.getElementById('visitorTrendChart');
+        if (elTrend && Array.isArray(ov.visitor_daily)) {
+          if (chartVisitorTrend) chartVisitorTrend.destroy();
+          chartVisitorTrend = new Chart(elTrend.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: ov.visitor_daily.map(i => i.date),
+              datasets: [{
+                label: 'Pengunjung Harian',
+                data: ov.visitor_daily.map(i => i.visitor),
+                borderColor: '#0ea5e9',
+                backgroundColor: 'rgba(14, 165, 233, 0.14)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 3.5
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick, font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { position: 'bottom', labels: { color: tc.legend } } }
+            }
+          });
+        }
       }
 
       function initChartPeraturan(byTypeData) {

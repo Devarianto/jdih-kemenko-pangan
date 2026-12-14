@@ -252,6 +252,7 @@ class PageController extends Controller
 
         $stats = StatisticController::getStatisticsData($selectedYear, $selectedRuleTypeId);
         $matrix = StatisticController::getCrossTabMatrix($selectedYear, $selectedRuleTypeId);
+        $overviewStats = StatisticController::getOverviewAndVisitorStats();
 
         // Populate backward-compatible variables for existing and enhanced blade templates
         $rule_types = collect($stats['by_type'])->map(function($item) {
@@ -284,7 +285,7 @@ class PageController extends Controller
         ];
 
         return view('dynamic.pages.about-statistik', compact(
-            'menu', 'rule_types', 'years', 'colors', 'arr_rule_label', 'arr_rule_count', 'get_chart', 'stats', 'matrix'
+            'menu', 'rule_types', 'years', 'colors', 'arr_rule_label', 'arr_rule_count', 'get_chart', 'stats', 'matrix', 'overviewStats'
         ));
     }
 

@@ -94,6 +94,25 @@ class Document extends Model
         return $this->translated('jenis_peradilan') ?: ($this->jenis_peradilan ?: '-');
     }
 
+    /**
+     * Format tanggal_dibacakan ke DDMMYYYY sesuai pedoman pelaporan JDIHN.
+     */
+    public function getTanggalDibacakanDdmmyyyyAttribute(): string
+    {
+        $raw = trim((string) ($this->tanggal_dibacakan ?? ''));
+        if ($raw === '' || str_starts_with($raw, '0000-00-00')) {
+            return '-';
+        }
+        if (preg_match('/^\d{8}$/', $raw)) {
+            return $raw;
+        }
+        try {
+            return \Carbon\Carbon::parse($raw)->format('dmY');
+        } catch (\Throwable $e) {
+            return $raw;
+        }
+    }
+
     public function getCourtBadgeAttribute()
     {
         if ($this->court_type === self::COURT_MA) {
@@ -197,11 +216,28 @@ class Document extends Model
     }
 
     /**
+     * Master document IDs for PUU formation / supporting documents.
+     */
+    public static function formationMasterIds(): array
+    {
+        return [
+            self::PROGRAM_PENYUSUNAN,
+            self::NASKAH_AKADEMIK,
+            self::ANALISIS_EVALUASI,
+            self::RISALAH_PEMBAHASAN,
+            self::KAJIAN_HUKUM,
+            self::RANCANGAN_PUU,
+        ];
+    }
+
+    /**
      * Get Peraturan Terkait (both outgoing and incoming reciprocal relations where target is regulation)
      */
     public function getPeraturanTerkaitList()
     {
         $list = [];
+        $formationIds = self::formationMasterIds();
+        $isRegulation = (int) $this->master_document_id === self::PERATURAN;
 
         // 1. Outgoing relations marked as peraturan_terkait
         $outgoing = $this->outgoingRelations()
@@ -232,6 +268,9 @@ class Document extends Model
             }
             $doc = $rel->relatedDocument;
             if (!$doc) continue;
+            if ($isRegulation && in_array((int) $doc->master_document_id, $formationIds, true)) {
+                continue;
+            }
             $jenis = (int) $doc->master_document_id === self::RANCANGAN_PUU
                 ? ('Rancangan PUU' . (optional($doc->rule_type)->label ? ' (' . $doc->rule_type->label . ')' : ''))
                 : (optional($doc->rule_type)->label ?? optional($doc->master_document)->label ?? 'Peraturan');
@@ -262,6 +301,9 @@ class Document extends Model
         foreach ($incoming as $rel) {
             $doc = $rel->sourceDocument;
             if (!$doc) continue;
+            if ($isRegulation && in_array((int) $doc->master_document_id, $formationIds, true)) {
+                continue;
+            }
             $reciprocalType = \App\Models\DocumentRelation::getReciprocal($rel->relationship_type);
             $jenis = (int) $doc->master_document_id === self::RANCANGAN_PUU
                 ? ('Rancangan PUU' . (optional($doc->rule_type)->label ? ' (' . $doc->rule_type->label . ')' : ''))
@@ -286,7 +328,7 @@ class Document extends Model
         // 3. Direct related_document_id column (used on PUU forms)
         if ($this->related_document_id && ($relDoc = $this->related_document)) {
             $already = collect($list)->contains(fn ($r) => ($r['document_id'] ?? null) == $relDoc->id);
-            if (!$already) {
+            if (!$already && !($isRegulation && in_array((int) $relDoc->master_document_id, $formationIds, true))) {
                 $list[] = [
                     'id' => 'direct_' . $relDoc->id,
                     'is_external' => false,
@@ -363,15 +405,28 @@ class Document extends Model
             ];
         }
 
-        // 2. Incoming relations marked as dokumen_terkait
+        // 2. Incoming relations marked as dokumen_terkait (or formation docs from peraturan_terkait when viewing a regulation)
+        $formationIds = self::formationMasterIds();
+        $isRegulation = (int) $this->master_document_id === self::PERATURAN;
+
         $incoming = $this->incomingRelations()
             ->with(['sourceDocument.master_document', 'sourceDocument.rule_type'])
-            ->where('category', 'dokumen_terkait')
+            ->where(function ($q) use ($isRegulation) {
+                $q->where('category', 'dokumen_terkait');
+                if ($isRegulation) {
+                    $q->orWhere('category', 'peraturan_terkait');
+                }
+            })
             ->get();
 
         foreach ($incoming as $rel) {
             $doc = $rel->sourceDocument;
             if (!$doc) continue;
+            if ($rel->category !== 'dokumen_terkait' && !in_array((int) $doc->master_document_id, $formationIds, true)) {
+                continue;
+            }
+            $already = collect($list)->contains(fn ($r) => ($r['document_id'] ?? null) == $doc->id);
+            if ($already) continue;
             $reciprocalType = \App\Models\DocumentRelation::getReciprocal($rel->relationship_type);
             $list[] = [
                 'id' => $rel->id,
@@ -379,7 +434,7 @@ class Document extends Model
                 'title' => $doc->translated('title') ?: $doc->title,
                 'kategori' => optional($doc->master_document)->label ?? 'Dokumen Hukum',
                 'nomor' => $doc->no_peraturan ?? $doc->nomor_perjanjian ?? $doc->no_putusan ?? '-',
-                'year' => $doc->date ? date('Y', strtotime($doc->date)) : '-',
+                'year' => $doc->year ?: ($doc->date ? date('Y', strtotime($doc->date)) : '-'),
                 'relationship_type' => $reciprocalType,
                 'relation_label' => \App\Models\DocumentRelation::TYPE_LABELS[$reciprocalType] ?? ucfirst(str_replace('_', ' ', $reciprocalType)),
                 'colors' => \App\Models\DocumentRelation::TYPE_COLORS[$reciprocalType] ?? ['bg' => '#f8fafc', 'text' => '#475569', 'border' => '#e2e8f0'],
@@ -388,6 +443,35 @@ class Document extends Model
                 'direction' => 'incoming',
                 'note' => $rel->note,
             ];
+        }
+
+        // 3. Reverse related_document_id from formation documents pointing to this regulation
+        if ($isRegulation) {
+            $reverseDocs = self::with('master_document')
+                ->where('related_document_id', $this->id)
+                ->whereIn('master_document_id', $formationIds)
+                ->whereIsActive(1)
+                ->get();
+            foreach ($reverseDocs as $doc) {
+                $already = collect($list)->contains(fn ($r) => ($r['document_id'] ?? null) == $doc->id);
+                if ($already) continue;
+                $list[] = [
+                    'id' => 'rev_' . $doc->id,
+                    'is_external' => false,
+                    'document_id' => $doc->id,
+                    'title' => $doc->translated('title') ?: $doc->title,
+                    'kategori' => optional($doc->master_document)->label ?? 'Dokumen Pembentukan PUU',
+                    'nomor' => $doc->no_peraturan ?? '-',
+                    'year' => $doc->year ?: ($doc->date ? date('Y', strtotime($doc->date)) : '-'),
+                    'relationship_type' => 'terkait',
+                    'relation_label' => optional($doc->master_document)->label ?? 'Dokumen Terkait',
+                    'colors' => ['bg' => '#f0fdf4', 'text' => '#15803d', 'border' => '#bbf7d0'],
+                    'permalink' => $doc->permalink_document,
+                    'pdf' => $doc->pdf,
+                    'direction' => 'incoming',
+                    'note' => null,
+                ];
+            }
         }
 
         return $list;

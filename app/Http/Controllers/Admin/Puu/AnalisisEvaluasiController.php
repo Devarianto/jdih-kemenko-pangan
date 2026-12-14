@@ -143,6 +143,10 @@ class AnalisisEvaluasiController extends Controller
                     'class' => 'datepicker required'
                 ]
             ],
+            'year' => [
+                'label' => 'Tahun Terbit / Evaluasi',
+                'type' => 'number',
+            ],
             'metode_evaluasi' => [
                 'subtitle' => 'Metodologi & Temuan Evaluasi',
                 'label' => 'Metode Evaluasi (Dimensi & Instrumen Evaluasi)',
