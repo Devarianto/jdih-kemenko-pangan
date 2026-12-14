@@ -95,7 +95,7 @@ class Document extends Model
     }
 
     /**
-     * Format tanggal_dibacakan ke DDMMYYYY sesuai pedoman pelaporan JDIHN.
+     * Format tanggal_dibacakan ke format terbaca DD Bulan YYYY (mis. 03 Desember 2014).
      */
     public function getTanggalDibacakanDdmmyyyyAttribute(): string
     {
@@ -103,11 +103,11 @@ class Document extends Model
         if ($raw === '' || str_starts_with($raw, '0000-00-00')) {
             return '-';
         }
-        if (preg_match('/^\d{8}$/', $raw)) {
-            return $raw;
-        }
         try {
-            return \Carbon\Carbon::parse($raw)->format('dmY');
+            $dt = preg_match('/^\d{8}$/', $raw)
+                ? \Carbon\Carbon::createFromFormat('dmY', $raw)
+                : \Carbon\Carbon::parse($raw);
+            return date2string($dt->format('Y-m-d')) ?: $dt->format('d-m-Y');
         } catch (\Throwable $e) {
             return $raw;
         }
