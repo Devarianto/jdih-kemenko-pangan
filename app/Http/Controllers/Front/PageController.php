@@ -604,6 +604,93 @@ class PageController extends Controller
             \Log::warning('Sync Tata Naskah Dinas Infografis failed: ' . $e->getMessage());
         }
 
+        // Sync Infografis Permenko Nomor 1 Tahun 2026 (mulai dari Slide 2..5 IG DTSfCL3kYkF)
+        try {
+            $slidesPermenko1 = [
+                'images/infografis/permenko-1-2026-otk-slide-2.jpg',
+                'images/infografis/permenko-1-2026-otk-slide-3.jpg',
+                'images/infografis/permenko-1-2026-otk-slide-4.jpg',
+                'images/infografis/permenko-1-2026-otk-slide-5.jpg',
+            ];
+            foreach ($slidesPermenko1 as $relImg) {
+                $srcImg = public_path($relImg);
+                $dstImg = public_path('assets/source/' . $relImg);
+                if (file_exists($srcImg) && !file_exists($dstImg)) {
+                    @mkdir(dirname($dstImg), 0755, true);
+                    @copy($srcImg, $dstImg);
+                }
+            }
+
+            $slugP1 = 'perubahan-atas-permenko-bidang-pangan-nomor-1-tahun-2024-tentang-organisasi-dan-tata-kerja';
+            $hasP1 = \Cactuar\Admin\Models\Permalink::where('module', 'information-infografis')
+                ->where('permalink', $slugP1)
+                ->exists();
+            if (!$hasP1) {
+                $titleId = 'Perubahan atas Permenko Bidang Pangan Nomor 1 Tahun 2024 tentang Organisasi dan Tata Kerja';
+                $titleEn = 'Amendment to Coordinating Minister Regulation No. 1 of 2024 on Organization and Work Procedures';
+                $descId = '<p>Telah terbit Peraturan Menteri Koordinator Bidang Pangan Nomor 1 Tahun 2026 tentang Perubahan atas Peraturan Menteri Koordinator Bidang Pangan Nomor 1 Tahun 2024 tentang Organisasi dan Tata Kerja Kementerian Koordinator Bidang Pangan.</p><p>Perubahan ini merupakan langkah strategis untuk memperkuat struktur organisasi dan meningkatkan efisiensi kerja demi mewujudkan ketahanan pangan nasional yang lebih kokoh.</p>';
+                $descEn = '<p>The Coordinating Ministry for Food Affairs has enacted Regulation of the Coordinating Minister for Food Affairs Number 1 of 2026 concerning the Amendment to Regulation Number 1 of 2024 on Organization and Work Procedures of the Coordinating Ministry for Food Affairs.</p>';
+
+                $item = new Infografis;
+                $item->thumbnail = json_encode([
+                    'path' => $slidesPermenko1[0],
+                    'alt_id' => $titleId,
+                    'alt_en' => $titleEn,
+                ]);
+                $item->date = '2026-01-09';
+                $item->view_count = 0;
+                $item->is_active = 1;
+                $item->save();
+                $itemId = $item->id;
+
+                \DB::table('infografis_lang')->insertOrIgnore([
+                    ['base_id' => $itemId, 'lang' => 'id', 'title' => $titleId, 'description' => $descId],
+                    ['base_id' => $itemId, 'lang' => 'en', 'title' => $titleEn, 'description' => $descEn],
+                ]);
+
+                foreach ([
+                    'id' => [$slugP1, $titleId],
+                    'en' => [$slugP1 . '-en', $titleEn],
+                ] as $langCode => $pData) {
+                    \DB::table('permalinks')->updateOrInsert(
+                        ['module' => 'information-infografis', 'uniqid' => (string) $itemId, 'lang' => $langCode],
+                        [
+                            'permalink' => $pData[0],
+                            'label' => $pData[1],
+                            'description' => '',
+                            'searchable' => $pData[1],
+                            'is_active' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]
+                    );
+                }
+
+                foreach ($slidesPermenko1 as $sIdx => $slidePath) {
+                    $wId = \DB::table('widgets')->insertGetId([
+                        'uniqid' => (string) $itemId,
+                        'module' => 'information-infografis',
+                        'key' => 'image',
+                        'parent_id' => null,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                    \DB::table('widget_detail')->insert([
+                        'widget_id' => $wId,
+                        'lang' => '',
+                        'field_name' => 'image',
+                        'val' => json_encode([
+                            'path' => $slidePath,
+                            'alt_id' => $titleId . ' - Slide ' . ($sIdx + 2),
+                            'alt_en' => $titleEn . ' - Slide ' . ($sIdx + 2),
+                        ]),
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Sync Permenko 1/2026 Infografis failed: ' . $e->getMessage());
+        }
+
         $infografis = Infografis::translate()->whereIsActive(1);
 
         if (request()->query('sort') == 'latest') {

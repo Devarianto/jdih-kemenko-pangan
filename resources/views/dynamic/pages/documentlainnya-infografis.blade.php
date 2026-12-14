@@ -22,6 +22,7 @@
           'pedoman-pemantauan-dan-evaluasi-serta-penyesuaian-rencana-aksi-percepatan-pembangunan-pergaraman-nasional-' => 'DTRrzgbEegn',
           'pelaksanaan-pemberian-tunjangan-kinerja-bagi-pegawai-di-lingkungan-kementerian-koordinator-bidang-pangan-' => 'DTRsdxPEf3J',
           'organisasi-dan-tata-kerja-kementerian-koordinator-bidang-pangan' => 'DTSfCL3kYkF',
+          'perubahan-atas-permenko-bidang-pangan-nomor-1-tahun-2024-tentang-organisasi-dan-tata-kerja' => 'DTSfCL3kYkF',
           'tata-kerja-tim-terpadu-pengendalian-alih-fungsi-lahan-sawah-dan-tim-pelaksana-pengendalian-alih-fungsi-lahan-sawah' => 'DXwHaflkf78',
           'percepatan-pelaksanaan-penyediaan-infrastruktur-pascapanen-dalam-rangka-ketahanan-pangan-nasional' => 'DaebQhEmTzd',
           'percepatan-pelaksanaan-penyediaan-infrastruktur-pascapanen' => 'DaebQhEmTzd',
