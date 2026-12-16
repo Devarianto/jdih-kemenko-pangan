@@ -1075,6 +1075,9 @@
       height: calc(100dvh - 58px) !important;
       padding-bottom: 24px !important;
     }
+    header .header-bot,
+    header.floating .header-bot,
+    header.white .header-bot,
     header.floating.show-burger .header-bot,
     header.white.show-burger .header-bot,
     header:not(.floating):not(.white) .header-bot {

@@ -830,25 +830,145 @@
         border-radius: 9999px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
       }
-      @media all and (max-width: 767px) {
+      @media all and (max-width: 991px) {
+        /* Hero compact seperti referensi Lampiran 1 agar Dokumen Terbaru langsung terlihat */
+        .banner-homepage {
+          height: 455px !important;
+          min-height: 430px !important;
+          max-height: 480px !important;
+          overflow: hidden !important;
+        }
+        .banner-homepage figure,
+        .banner-homepage figure img {
+          height: 100% !important;
+          width: 100% !important;
+          object-fit: cover !important;
+          object-position: center !important;
+        }
+        .banner-homepage__caption {
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 68px 18px 24px !important;
+          justify-content: center !important;
+        }
+        .banner-homepage__caption h3 {
+          font-size: 22px !important;
+          line-height: 1.25 !important;
+          margin-bottom: 6px !important;
+        }
+        .banner-homepage__caption h1,
+        .banner-homepage__caption h6 {
+          font-size: 14.5px !important;
+          line-height: 1.35 !important;
+          margin-bottom: 16px !important;
+        }
+        .banner-homepage__caption .wrap-input {
+          height: 48px !important;
+          padding-right: 4px !important;
+        }
+        .banner-homepage__caption .wrap-input input {
+          font-size: 14px !important;
+          padding: 10px 14px 10px 18px !important;
+        }
+        .banner-homepage__caption .wrap-input .search {
+          height: 40px !important;
+          min-width: 44px !important;
+          padding: 0 14px !important;
+          font-size: 13px !important;
+          border-radius: 9999px !important;
+          width: auto !important;
+        }
+        .banner-homepage__caption .wrap-filter {
+          margin-top: 10px !important;
+        }
+        .banner-homepage__caption .wrap-filter a {
+          font-size: 13.5px !important;
+        }
         .banner-stats {
-          margin-top: 16px;
-          gap: 8px;
+          margin-top: 14px !important;
+          gap: 8px !important;
         }
         .banner-stats__row {
-          gap: 8px;
-          flex-wrap: wrap;
+          gap: 8px !important;
+          flex-wrap: wrap !important;
         }
         .banner-stats__item {
-          padding: 6px 10px 6px 12px;
-          gap: 7px;
+          padding: 7px 12px !important;
+          gap: 7px !important;
         }
         .banner-stats__label {
-          font-size: 12.5px;
+          font-size: 13px !important;
         }
         .banner-stats__badge {
-          font-size: 11px;
-          padding: 2px 7px;
+          font-size: 11.5px !important;
+          padding: 2px 8px !important;
+        }
+
+        /* Jarak antar section lebih rapat & rapi di mobile, ukuran konten tidak terlalu kecil */
+        section.document {
+          padding: 24px 0 28px !important;
+        }
+        section.document .document__title {
+          margin-bottom: 14px !important;
+        }
+        section.document .document__title h5,
+        section.tema .tema__title h5,
+        section.artikel .artikel__title h5,
+        section.news .news__title h5,
+        section.statistik h5,
+        section.partner h5 {
+          font-size: 18px !important;
+          line-height: 1.3 !important;
+        }
+        section.tema {
+          min-height: auto !important;
+          padding: 28px 0 36px !important;
+        }
+        section.tema .tema-slider {
+          margin-bottom: 24px !important;
+          margin-right: 0 !important;
+        }
+        section.tema .tema__title {
+          margin-right: 0 !important;
+          margin-bottom: 14px !important;
+        }
+        section.artikel {
+          padding: 28px 0 32px !important;
+        }
+        section.artikel .document__listing {
+          margin-bottom: 24px !important;
+        }
+        section.news {
+          padding: 28px 0 32px !important;
+        }
+        section.news .grid__item:nth-child(1) {
+          height: auto !important;
+          min-height: 320px !important;
+          padding: 22px !important;
+        }
+        section.news .grid__item {
+          height: auto !important;
+          min-height: 220px !important;
+        }
+        section.statistik {
+          padding: 28px 0 32px !important;
+        }
+        section.statistik .box {
+          padding: 24px 20px 68px !important;
+        }
+        section.statistik .box a {
+          left: 20px !important;
+          bottom: 20px !important;
+        }
+        section.partner {
+          padding: 24px 0 28px !important;
+        }
+        .listing-card__item figcaption {
+          padding: 14px 14px 30px !important;
+        }
+        .listing-card__item figcaption p {
+          font-size: 14px !important;
+          line-height: 1.4 !important;
         }
       }
       @media (min-width: 992px) {
