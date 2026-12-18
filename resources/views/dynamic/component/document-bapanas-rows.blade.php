@@ -165,7 +165,11 @@
             $pelaksanaan = collect($peraturanTerkait)->filter(function($r) {
                 $type = strtolower($r['relationship_type'] ?? '');
                 $lbl = strtolower($r['relation_label'] ?? '');
-                return str_contains($type, 'pelaksanaan') || str_contains($lbl, 'pelaksanaan') || str_contains($type, 'melaksanakan');
+                return str_contains($type, 'pelaksanaan')
+                    || str_contains($lbl, 'pelaksanaan')
+                    || str_contains($type, 'melaksanakan')
+                    || str_contains($type, 'dilaksanakan')
+                    || str_contains($lbl, 'dilaksanakan');
             });
         @endphp
         @if($pelaksanaan->count() > 0)

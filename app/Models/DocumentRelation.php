@@ -236,5 +236,139 @@ class DocumentRelation extends Model
             }
         }
     }
+
+    /**
+     * Sinkronisasi aman (idempotent) seluruh relasi Peraturan Terkait, Peraturan Pelaksanaan,
+     * dan Dokumen Terkait (Rancangan, NA, Risalah, AE) untuk koleksi JDIH Kemenko Pangan.
+     */
+    public static function syncAllPuuRelations2026(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('documents') || !\Illuminate\Support\Facades\Schema::hasTable('document_relations')) {
+            return;
+        }
+
+        $link = function (?int $sourceId, ?int $targetId, string $type, string $category = 'peraturan_terkait') {
+            if (!$sourceId || !$targetId || $sourceId === $targetId) {
+                return;
+            }
+            $exists = self::where('source_document_id', $sourceId)
+                ->where('related_document_id', $targetId)
+                ->where('relationship_type', $type)
+                ->where('category', $category)
+                ->exists();
+            if (!$exists) {
+                self::create([
+                    'source_document_id' => $sourceId,
+                    'related_document_id' => $targetId,
+                    'relationship_type' => $type,
+                    'category' => $category,
+                    'is_external' => false,
+                ]);
+            }
+        };
+
+        $findDoc = function (int $masterId, array $keywords, ?int $year = null, ?string $noPeraturan = null): ?int {
+            $q = Document::translate()->where('documents.master_document_id', $masterId)->where('documents.is_active', 1);
+            if ($year !== null) {
+                $q->where('documents.year', $year);
+            }
+            if ($noPeraturan !== null) {
+                $q->where('documents.no_peraturan', $noPeraturan);
+            }
+            foreach ($keywords as $kw) {
+                $q->where('document_translates.title', 'like', '%' . $kw . '%');
+            }
+            return $q->orderBy('documents.id', 'asc')->value('documents.id');
+        };
+
+        // 1. Peraturan Terkait: Mengubah (reciprocal otomatis -> Diubah Oleh)
+        $permenko1_2024 = $findDoc(Document::PERATURAN, ['Organisasi dan Tata Kerja'], 2024, '1') ?: 22;
+        $permenko4_2025 = $findDoc(Document::PERATURAN, ['Tunjangan Kinerja'], 2025, '4') ?: 27;
+        $permenko1_2026 = $findDoc(Document::PERATURAN, ['Perubahan Atas Permenko'], 2026, '1') ?: 38;
+        $permenko2_2026 = $findDoc(Document::PERATURAN, ['Alih Fungsi Lahan Sawah'], 2026, '2') ?: 58;
+        $permenko3_2026 = $findDoc(Document::PERATURAN, ['Piagam Pengawasan Intern'], 2026, '3') ?: 59;
+        $permenko4_2026 = $findDoc(Document::PERATURAN, ['Makan Bergizi Gratis'], 2026, '4') ?: 60;
+        $permenko5_2026 = $findDoc(Document::PERATURAN, ['Tata Naskah Dinas'], 2026, '5') ?: 61;
+        $permenko6_2026 = $findDoc(Document::PERATURAN, ['NEK'], 2026, '6') ?: 62;
+        $permenko7_2026 = $findDoc(Document::PERATURAN, ['Tunkin'], 2026, '7') ?: 63;
+        $permenko8_2026 = $findDoc(Document::PERATURAN, ['Perubahan Kedua'], 2026, '8') ?: 64;
+
+        $link($permenko1_2026, $permenko1_2024, self::TYPE_MENGUBAH, 'peraturan_terkait');
+        $link($permenko8_2026, $permenko1_2024, self::TYPE_MENGUBAH, 'peraturan_terkait');
+        $link($permenko8_2026, $permenko1_2026, self::TYPE_MENGUBAH, 'peraturan_terkait');
+        $link($permenko7_2026, $permenko4_2025, self::TYPE_MENGUBAH, 'peraturan_terkait');
+
+        // Peraturan Perubahan lain yang induknya ada di database
+        $pp86_2019 = $findDoc(Document::PERATURAN, ['Keamanan Pangan'], 2019, '86') ?: 42;
+        $pp1_2026 = $findDoc(Document::PERATURAN, ['Keamanan Pangan'], 2026, '1') ?: 41;
+        $link($pp1_2026, $pp86_2019, self::TYPE_MENGUBAH, 'peraturan_terkait');
+
+        $perpres6_2025 = $findDoc(Document::PERATURAN, ['Pupuk Bersubsidi'], 2025, '6') ?: 30;
+        $perpres113_2025 = $findDoc(Document::PERATURAN, ['Pupuk Bersubsidi'], 2025, '113') ?: 34;
+        $link($perpres113_2025, $perpres6_2025, self::TYPE_MENGUBAH, 'peraturan_terkait');
+
+        $perpres61_2024 = $findDoc(Document::PERATURAN, ['Neraca Komoditas'], 2024, '61') ?: 35;
+        $perpres7_2025 = $findDoc(Document::PERATURAN, ['Neraca Komoditas'], 2025, '7') ?: 28;
+        $link($perpres7_2025, $perpres61_2024, self::TYPE_MENGUBAH, 'peraturan_terkait');
+
+        // 2. Peraturan Pelaksanaan: Melaksanakan (reciprocal otomatis -> Dilaksanakan Oleh)
+        $perpres26_2025 = $findDoc(Document::PERATURAN, ['Tunjangan Kinerja'], 2025, '26') ?: 40;
+        $link($permenko4_2025, $perpres26_2025, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+
+        $permenko2_2025 = $findDoc(Document::PERATURAN, ['Neraca Komoditas Pangan'], 2025, '2') ?: 14;
+        $link($permenko2_2025, $perpres61_2024, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+        $link($permenko2_2025, $perpres7_2025, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+
+        $permenko3_2025 = $findDoc(Document::PERATURAN, ['Pergaraman Nasional'], 2025, '3') ?: 18;
+        $perpres17_2025 = $findDoc(Document::PERATURAN, ['Pergaraman Nasional'], 2025, '17') ?: 31;
+        $link($permenko3_2025, $perpres17_2025, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+
+        $perpres115_2025 = $findDoc(Document::PERATURAN, ['Makan Bergizi Gratis'], 2025, '115') ?: 29;
+        $keppres28_2025 = $findDoc(Document::PERATURAN, ['Makan Bergizi Gratis'], 2025, '28') ?: 55;
+        $link($permenko4_2026, $perpres115_2025, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+        $link($permenko4_2026, $keppres28_2025, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+
+        $perpres110_2025 = $findDoc(Document::PERATURAN, ['Nilai Ekonomi Karbon'], 2025, '110') ?: 33;
+        $link($permenko6_2026, $perpres110_2025, self::TYPE_MELAKSANAKAN, 'peraturan_terkait');
+
+        // 3. Dokumen Terkait: Permenko 1-8 Tahun 2026 <-> Rancangan, NA, Risalah, AE
+        $formationPairs = [
+            [$permenko1_2026, ['Perubahan atas Peraturan Menteri Koordinator Bidang Pangan Nomor 1 Tahun 2024']],
+            [$permenko2_2026, ['Alih Fungsi Lahan Sawah']],
+            [$permenko3_2026, ['Piagam Pengawasan Intern']],
+            [$permenko4_2026, ['Makan Bergizi Gratis']],
+            [$permenko5_2026, ['Tata Naskah Dinas']],
+            [$permenko6_2026, ['Nilai Ekonomi Karbon']],
+            [$permenko7_2026, ['Nomor 4 Tahun 2025']],
+            [$permenko8_2026, ['Perubahan Kedua']],
+        ];
+
+        foreach ($formationPairs as [$regId, $keywords]) {
+            if (!$regId) continue;
+            foreach ([Document::RANCANGAN_PUU, Document::NASKAH_AKADEMIK, Document::RISALAH_PEMBAHASAN] as $mId) {
+                $docId = $findDoc($mId, $keywords);
+                if ($docId) {
+                    $link($regId, $docId, self::TYPE_TERKAIT, 'dokumen_terkait');
+                }
+            }
+        }
+
+        // AE (Analisis & Evaluasi) <-> Peraturan terkait
+        $aeOtk = $findDoc(Document::ANALISIS_EVALUASI, ['Nomor 1 Tahun 2024']);
+        if ($aeOtk) {
+            $link($permenko1_2024, $aeOtk, self::TYPE_TERKAIT, 'dokumen_terkait');
+            $link($permenko1_2026, $aeOtk, self::TYPE_TERKAIT, 'dokumen_terkait');
+            $link($permenko8_2026, $aeOtk, self::TYPE_TERKAIT, 'dokumen_terkait');
+        }
+        $aePerpres109 = $findDoc(Document::ANALISIS_EVALUASI, ['109 Tahun 2025']);
+        $perpres109 = $findDoc(Document::PERATURAN, ['109 Tahun 2025']) ?: 32;
+        if ($aePerpres109 && $perpres109) {
+            $link($perpres109, $aePerpres109, self::TYPE_TERKAIT, 'dokumen_terkait');
+        }
+        $aePerpres113 = $findDoc(Document::ANALISIS_EVALUASI, ['113 Tahun 2025']);
+        if ($aePerpres113 && $perpres113_2025) {
+            $link($perpres113_2025, $aePerpres113, self::TYPE_TERKAIT, 'dokumen_terkait');
+        }
+    }
 }
 
