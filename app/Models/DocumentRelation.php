@@ -370,5 +370,70 @@ class DocumentRelation extends Model
             $link($perpres113_2025, $aePerpres113, self::TYPE_TERKAIT, 'dokumen_terkait');
         }
     }
+
+    /**
+     * Deteksi otomatis relasi Mengubah / Mencabut dari judul peraturan baru/edit di CMS.
+     */
+    public static function autoDetectAmendmentOrRevocation(Document $item): void
+    {
+        if ((int) $item->master_document_id !== Document::PERATURAN) {
+            return;
+        }
+
+        $title = trim((string) ($item->translated('title') ?: $item->title));
+        if ($title === '') {
+            return;
+        }
+
+        $relType = null;
+        $matches = [];
+        if (preg_match('/\bperubahan(?:\s+(?:kedua|ketiga|keempat|kelima|keenam|ketujuh|kedelapan|kesembilan|kesepuluh))?\s+atas\s+(.+?)\s+(?:nomor|no\.?)\s+([0-9]+)\s+tahun\s+([0-9]{4})\b/iu', $title, $matches)) {
+            $relType = self::TYPE_MENGUBAH;
+        } elseif (preg_match('/\bpencabutan(?:\s+atas)?\s+(.+?)\s+(?:nomor|no\.?)\s+([0-9]+)\s+tahun\s+([0-9]{4})\b/iu', $title, $matches)) {
+            $relType = self::TYPE_MENCABUT;
+        }
+
+        if (!$relType) {
+            return;
+        }
+
+        $jenisText = mb_strtolower(trim($matches[1]), 'UTF-8');
+        $targetNo = trim($matches[2]);
+        $targetYear = (int) $matches[3];
+
+        $query = Document::translate()
+            ->where('documents.master_document_id', Document::PERATURAN)
+            ->where('documents.no_peraturan', $targetNo)
+            ->where('documents.year', $targetYear)
+            ->where('documents.id', '!=', $item->id);
+
+        if (str_contains($jenisText, 'menteri koordinator') || str_contains($jenisText, 'permenko')) {
+            $query->where('documents_lang.title', 'like', '%Menteri Koordinator%');
+        } elseif (str_contains($jenisText, 'peraturan pemerintah') || $jenisText === 'pp') {
+            $query->where('documents_lang.title', 'like', '%Peraturan Pemerintah%');
+        } elseif (str_contains($jenisText, 'peraturan presiden') || $jenisText === 'perpres') {
+            $query->where('documents_lang.title', 'like', '%Peraturan Presiden%');
+        } elseif (str_contains($jenisText, 'undang-undang') || $jenisText === 'uu') {
+            $query->where('documents_lang.title', 'like', '%Undang-Undang%');
+        } elseif (str_contains($jenisText, 'keputusan presiden') || $jenisText === 'keppres') {
+            $query->where('documents_lang.title', 'like', '%Keputusan Presiden%');
+        } elseif (str_contains($jenisText, 'keputusan menteri') || $jenisText === 'kepmen') {
+            $query->where('documents_lang.title', 'like', '%Keputusan Menteri%');
+        }
+
+        $targetId = $query->orderBy('documents.id', 'asc')->value('documents.id');
+        if (!$targetId) {
+            return;
+        }
+
+        self::firstOrCreate([
+            'source_document_id' => $item->id,
+            'related_document_id' => $targetId,
+            'relationship_type' => $relType,
+            'category' => 'peraturan_terkait',
+        ], [
+            'is_external' => false,
+        ]);
+    }
 }
 

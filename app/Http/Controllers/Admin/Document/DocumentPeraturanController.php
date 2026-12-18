@@ -117,7 +117,13 @@ class DocumentPeraturanController extends Controller
 
     public function formCallbackAfter($item, $type)
     {
-        return Helper::formCallbackAfter($item, $type);
+        $res = Helper::formCallbackAfter($item, $type);
+        try {
+            \App\Models\DocumentRelation::autoDetectAmendmentOrRevocation($item);
+        } catch (\Throwable $e) {
+            \Log::warning('autoDetectAmendmentOrRevocation failed: ' . $e->getMessage());
+        }
+        return $res;
     }
 
 
