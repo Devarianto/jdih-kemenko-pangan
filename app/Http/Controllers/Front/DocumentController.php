@@ -26,6 +26,15 @@ class DocumentController extends Controller
             }
         }
 
+        if (!\Illuminate\Support\Facades\Cache::has('jdih_multi_subjek_2026_v1')) {
+            try {
+                Document::syncMultiKeywordSubjek2026();
+                \Illuminate\Support\Facades\Cache::forever('jdih_multi_subjek_2026_v1', true);
+            } catch (\Throwable $e) {
+                \Log::warning('syncMultiKeywordSubjek2026 failed: ' . $e->getMessage());
+            }
+        }
+
         $id = Permalink::active()->uniqid;
         $document = Document::whereIsActive(1)->where('master_document_id', Document::PERATURAN)->where('id', $id)->firstOrFail();
         $document->timestamps = false;

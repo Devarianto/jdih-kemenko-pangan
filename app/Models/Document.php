@@ -790,4 +790,58 @@ class Document extends Model
         return $options;
     }
 
+    /**
+     * Lengkapi kolom subjek (documents_lang) agar berisi beberapa kata kunci standar JDIHN
+     * untuk peraturan yang masih berisi 1 frasa tunggal.
+     */
+    public static function syncMultiKeywordSubjek2026(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('documents_lang')) {
+            return;
+        }
+
+        $map = [
+            13 => 'RENCANA STRATEGIS - RENSTRA 2025-2029 - PERENCANAAN PEMBANGUNAN - KEMENKO PANGAN',
+            14 => 'NERACA KOMODITAS - KOMODITAS PANGAN - KETAHANAN PANGAN - PEDOMAN PELAKSANAAN',
+            16 => 'KONSERVASI SUMBER DAYA ALAM HAYATI - EKOSISTEM - KEANEKARAGAMAN HAYATI - LINGKUNGAN HIDUP',
+            17 => 'PEJABAT PPID - KETERBUKAAN INFORMASI PUBLIK - LAYANAN INFORMASI - KEMENKO PANGAN',
+            19 => 'LOGO KEMENTERIAN - IDENTITAS VISUAL - TATA KELOLA ORGANISASI - KEMENKO PANGAN',
+            21 => 'KOPERASI DESA - KOPERASI MERAH PUTIH - PEMBERDAYAAN EKONOMI DESA - KETAHANAN PANGAN',
+            22 => 'ORGANISASI DAN TATA KERJA - OTK KEMENKO PANGAN - KELEMBAGAAN - SUSUNAN ORGANISASI',
+            23 => 'KELAUTAN DAN PERIKANAN - PENGELOLAAN SUMBER DAYA LAUT - PERIZINAN PERIKANAN - EKONOMI BIRU',
+            27 => 'TUNJANGAN KINERJA - TUNKIN PEGAWAI - REMUNERASI ASN - KEMENKO PANGAN',
+            29 => 'MAKAN BERGIZI GRATIS - PROGRAM MBG - TATA KELOLA GIZI - KETAHANAN PANGAN',
+            31 => 'PERGARAMAN NASIONAL - SWASEMBADA GARAM - INDUSTRI GARAM - KELAUTAN DAN PERIKANAN',
+            37 => 'PERGARAMAN NASIONAL - PRODUKSI GARAM - KELAUTAN DAN PERIKANAN - KETAHANAN KOMODITAS',
+            38 => 'ORGANISASI DAN TATA KERJA - PERUBAHAN OTK - KELEMBAGAAN - KEMENKO PANGAN',
+            40 => 'TUNJANGAN KINERJA - REMUNERASI PEGAWAI - APARATUR SIPIL NEGARA - KEMENKO PANGAN',
+            52 => 'KOPERASI MERAH PUTIH - PERGUDANGAN DESA - INFRASTRUKTUR PANGAN - EKONOMI KERAKYATAN',
+            58 => 'ALIH FUNGSI LAHAN SAWAH - LAHAN PERTANIAN PANGAN - TIM TERPADU - TATA KERJA',
+            60 => 'MAKAN BERGIZI GRATIS - PROGRAM MBG - TIM KOORDINASI - KETAHANAN PANGAN',
+            61 => 'TATA NASKAH DINAS - ADMINISTRASI PEMERINTAHAN - KEARSIPAN - KEMENKO PANGAN',
+            62 => 'NILAI EKONOMI KARBON - PENGENDALIAN EMISI GRK - PERDAGANGAN KARBON - TATA KERJA',
+            64 => 'ORGANISASI DAN TATA KERJA - PERUBAHAN KEDUA OTK - KELEMBAGAAN - KEMENKO PANGAN',
+        ];
+
+        foreach ($map as $docId => $newSubjek) {
+            $row = \DB::table('documents_lang')
+                ->where('parent_id', $docId)
+                ->where('lang', 'id')
+                ->first(['id', 'subjek']);
+
+            if (!$row) {
+                continue;
+            }
+
+            $cur = trim((string) ($row->subjek ?? ''));
+            if ($cur !== '' && $cur !== '-' && (str_contains($cur, ' - ') || str_contains($cur, ',') || str_contains($cur, ';'))) {
+                continue;
+            }
+
+            \DB::table('documents_lang')
+                ->where('id', $row->id)
+                ->update(['subjek' => $newSubjek]);
+        }
+    }
+
 }

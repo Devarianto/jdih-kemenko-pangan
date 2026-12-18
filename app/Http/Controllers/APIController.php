@@ -11,6 +11,12 @@ use media;
 class APIController extends Controller
 {
     public function apiJDIH(){
+        if (!\Illuminate\Support\Facades\Cache::has('jdih_multi_subjek_2026_v1')) {
+            try {
+                Document::syncMultiKeywordSubjek2026();
+                \Illuminate\Support\Facades\Cache::forever('jdih_multi_subjek_2026_v1', true);
+            } catch (\Throwable $e) {}
+        }
         $data = [];
         $dokumen = Document::translate()
             ->with('rule_type', 'master_document')
