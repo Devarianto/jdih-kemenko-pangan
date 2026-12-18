@@ -276,7 +276,7 @@ class DocumentRelation extends Model
                 $q->where('documents.no_peraturan', $noPeraturan);
             }
             foreach ($keywords as $kw) {
-                $q->where('document_translates.title', 'like', '%' . $kw . '%');
+                $q->where('documents_lang.title', 'like', '%' . $kw . '%');
             }
             return $q->orderBy('documents.id', 'asc')->value('documents.id');
         };

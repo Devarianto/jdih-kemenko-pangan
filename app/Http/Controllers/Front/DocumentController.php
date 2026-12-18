@@ -17,14 +17,14 @@ class DocumentController extends Controller
 {
     public function getPeraturanHukumDetail()
     {
-        \Illuminate\Support\Facades\Cache::rememberForever('jdih_puu_relations_2026_v1', function () {
+        if (!\Illuminate\Support\Facades\Cache::has('jdih_puu_relations_2026_v2')) {
             try {
                 \App\Models\DocumentRelation::syncAllPuuRelations2026();
+                \Illuminate\Support\Facades\Cache::forever('jdih_puu_relations_2026_v2', true);
             } catch (\Throwable $e) {
                 \Log::warning('syncAllPuuRelations2026 failed: ' . $e->getMessage());
             }
-            return true;
-        });
+        }
 
         $id = Permalink::active()->uniqid;
         $document = Document::whereIsActive(1)->where('master_document_id', Document::PERATURAN)->where('id', $id)->firstOrFail();
