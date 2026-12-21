@@ -804,11 +804,11 @@ class PageController extends Controller
         $infografis = Infografis::translate()->whereIsActive(1);
 
         if (request()->query('sort') == 'latest') {
-            $infografis = $infografis->orderBy('date', 'desc')->orderBy('infografis.id', 'asc');
+            $infografis = $infografis->orderBy('date', 'desc')->orderBy('infografis.id', 'desc');
         } else if (request()->query('sort') == 'oldest') {
             $infografis = $infografis->orderBy('date', 'asc')->orderBy('infografis.id', 'asc');
         } else {
-            $infografis = $infografis->orderBy('date', 'desc')->orderBy('infografis.id', 'asc');
+            $infografis = $infografis->orderBy('date', 'desc')->orderBy('infografis.id', 'desc');
         }
         
         $infografis = $infografis->paginate(12);
