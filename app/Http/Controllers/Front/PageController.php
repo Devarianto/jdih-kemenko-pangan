@@ -692,6 +692,115 @@ class PageController extends Controller
             \Log::warning('Sync Permenko 1/2026 Infografis failed: ' . $e->getMessage());
         }
 
+        // Sync 3 Infografis terbaru: Permenko 6/2026 (NEK), Permenko 7/2026 (Tunkin), Permenko 8/2026 (OTK Perubahan Kedua)
+        try {
+            $batchInfografis2026 = [
+                [
+                    'slug' => 'permenko-nomor-6-tahun-2026-tentang-struktur-dan-tata-kerja-komite-pengarah-sekretariat-dan-pokja-nek-grk',
+                    'date' => '2026-12-21',
+                    'title_id' => 'Permenko Bidang Pangan Nomor 6 Tahun 2026 tentang Struktur dan Tata Kerja Komite Pengarah, Sekretariat, dan Kelompok Kerja Penyelenggaraan Instrumen NEK dan Pengendalian Emisi GRK Nasional',
+                    'title_en' => 'Coordinating Minister Regulation No. 6 of 2026 on Steering Committee, Secretariat, and Working Groups for Carbon Economic Value Instruments and GHG Emission Control',
+                    'desc_id' => '<p>Peraturan Menteri Koordinator Bidang Pangan Nomor 6 Tahun 2026 mengatur struktur dan tata kerja Komite Pengarah, Sekretariat, serta Kelompok Kerja dalam penyelenggaraan instrumen Nilai Ekonomi Karbon (NEK) dan pengendalian emisi Gas Rumah Kaca (GRK) nasional guna mencapai target NDC.</p>',
+                    'desc_en' => '<p>Coordinating Minister for Food Affairs Regulation Number 6 of 2026 governs the structure and work procedures of the Steering Committee, Secretariat, and Working Groups for Carbon Economic Value (NEK) instruments and national GHG emission control.</p>',
+                    'slides' => array_map(fn ($i) => "images/infografis/permenko-6-2026-nek-slide-{$i}.jpg", range(1, 5)),
+                ],
+                [
+                    'slug' => 'permenko-nomor-7-tahun-2026-tentang-perubahan-atas-permenko-nomor-4-tahun-2025-tentang-tunjangan-kinerja',
+                    'date' => '2026-12-21',
+                    'title_id' => 'Permenko Bidang Pangan Nomor 7 Tahun 2026 tentang Perubahan atas Permenko Nomor 4 Tahun 2025 tentang Pelaksanaan Pemberian Tunjangan Kinerja bagi Pegawai di Lingkungan Kemenko Bidang Pangan',
+                    'title_en' => 'Coordinating Minister Regulation No. 7 of 2026 Amending Regulation No. 4 of 2025 on Performance Allowances for Employees at the Coordinating Ministry for Food Affairs',
+                    'desc_id' => '<p>Peraturan Menteri Koordinator Bidang Pangan Nomor 7 Tahun 2026 menyisipkan ketentuan pemberian Tunjangan Kinerja bagi Wakil Menteri Koordinator sebesar 90% dari tunjangan kinerja Menteri Koordinator serta penegasan pembayaran terhitung sejak tanggal pelantikan.</p>',
+                    'desc_en' => '<p>Coordinating Minister for Food Affairs Regulation Number 7 of 2026 sets performance allowance provisions for the Deputy Coordinating Minister at 90% of the Coordinating Minister allowance, effective from the date of inauguration.</p>',
+                    'slides' => array_map(fn ($i) => "images/infografis/permenko-7-2026-tunkin-slide-{$i}.jpg", range(1, 3)),
+                ],
+                [
+                    'slug' => 'permenko-nomor-8-tahun-2026-tentang-perubahan-kedua-atas-permenko-nomor-1-tahun-2024-tentang-otk',
+                    'date' => '2026-12-21',
+                    'title_id' => 'Permenko Bidang Pangan Nomor 8 Tahun 2026 tentang Perubahan Kedua atas Permenko Nomor 1 Tahun 2024 tentang Organisasi dan Tata Kerja Kementerian Koordinator Bidang Pangan',
+                    'title_en' => 'Coordinating Minister Regulation No. 8 of 2026 on Second Amendment to Regulation No. 1 of 2024 on Organization and Work Procedures of the Coordinating Ministry for Food Affairs',
+                    'desc_id' => '<p>Peraturan Menteri Koordinator Bidang Pangan Nomor 8 Tahun 2026 mengatur perubahan kedua atas Organisasi dan Tata Kerja Kementerian Koordinator Bidang Pangan untuk memperkuat koordinasi dan efektivitas pelaksanaan tugas di bidang pangan nasional.</p>',
+                    'desc_en' => '<p>Coordinating Minister for Food Affairs Regulation Number 8 of 2026 stipulates the second amendment to the Organization and Work Procedures of the Coordinating Ministry for Food Affairs.</p>',
+                    'slides' => array_map(fn ($i) => "images/infografis/permenko-8-2026-otk2-slide-{$i}.jpg", range(1, 11)),
+                ],
+            ];
+
+            foreach ($batchInfografis2026 as $inf) {
+                foreach ($inf['slides'] as $relImg) {
+                    $srcImg = public_path($relImg);
+                    $dstImg = public_path('assets/source/' . $relImg);
+                    if (file_exists($srcImg) && !file_exists($dstImg)) {
+                        @mkdir(dirname($dstImg), 0755, true);
+                        @copy($srcImg, $dstImg);
+                    }
+                }
+
+                $exists = \Cactuar\Admin\Models\Permalink::where('module', 'information-infografis')
+                    ->where('permalink', $inf['slug'])
+                    ->exists();
+                if ($exists) {
+                    continue;
+                }
+
+                $item = new Infografis;
+                $item->thumbnail = json_encode([
+                    'path' => $inf['slides'][0],
+                    'alt_id' => $inf['title_id'],
+                    'alt_en' => $inf['title_en'],
+                ]);
+                $item->date = $inf['date'];
+                $item->view_count = 0;
+                $item->is_active = 1;
+                $item->save();
+                $itemId = $item->id;
+
+                \DB::table('infografis_lang')->insertOrIgnore([
+                    ['base_id' => $itemId, 'lang' => 'id', 'title' => $inf['title_id'], 'description' => $inf['desc_id']],
+                    ['base_id' => $itemId, 'lang' => 'en', 'title' => $inf['title_en'], 'description' => $inf['desc_en']],
+                ]);
+
+                foreach ([
+                    'id' => [$inf['slug'], $inf['title_id']],
+                    'en' => [$inf['slug'] . '-en', $inf['title_en']],
+                ] as $langCode => $pData) {
+                    \DB::table('permalinks')->updateOrInsert(
+                        ['module' => 'information-infografis', 'uniqid' => (string) $itemId, 'lang' => $langCode],
+                        [
+                            'permalink' => $pData[0],
+                            'label' => $pData[1],
+                            'description' => '',
+                            'searchable' => $pData[1],
+                            'is_active' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]
+                    );
+                }
+
+                foreach ($inf['slides'] as $sIdx => $slidePath) {
+                    $wId = \DB::table('widgets')->insertGetId([
+                        'uniqid' => (string) $itemId,
+                        'module' => 'information-infografis',
+                        'key' => 'image',
+                        'parent_id' => null,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                    \DB::table('widget_detail')->insert([
+                        'widget_id' => $wId,
+                        'lang' => '',
+                        'field_name' => 'image',
+                        'val' => json_encode([
+                            'path' => $slidePath,
+                            'alt_id' => $inf['title_id'] . ' - Slide ' . ($sIdx + 1),
+                            'alt_en' => $inf['title_en'] . ' - Slide ' . ($sIdx + 1),
+                        ]),
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Sync batchInfografis2026 failed: ' . $e->getMessage());
+        }
+
         $infografis = Infografis::translate()->whereIsActive(1);
 
         if (request()->query('sort') == 'latest') {
