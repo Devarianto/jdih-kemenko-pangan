@@ -35,7 +35,7 @@ class DocumentMonografiController extends Controller
 
     public function listingRes()
     {
-        $model = Document::translate()->where('master_document_id', Document::getId($this->document));
+        $model = Document::translate()->whereIn('master_document_id', Document::monografiGroupMasterIds());
         
         return $model;
     }
@@ -44,6 +44,7 @@ class DocumentMonografiController extends Controller
     {
         return [
             'title' => 'Judul',
+            'master_document_id' => 'Jenis / Kategori',
             'no_panggil' => 'No. Panggil',
             'edisi' => 'Cetakan/Edisi',
             'tempat_terbit' => 'Tempat Terbit',
@@ -56,7 +57,11 @@ class DocumentMonografiController extends Controller
 
     public function listingCallback($key,$value,$item,$type)
     {
-        if ($key == 'rule_type_id') {
+        if ($key == 'master_document_id') {
+            return e($item->master_document->label ?? '-');
+        } else if ($key == 'tahun_terbit') {
+            return e($value ?: ($item->year ?: ($item->date ? date('Y', strtotime($item->date)) : '-')));
+        } else if ($key == 'rule_type_id') {
             return $item->rule_type->label ?? '';
         } else if ($key == 'rule_theme_id') {
             return $item->rule_theme->label ?? '';
