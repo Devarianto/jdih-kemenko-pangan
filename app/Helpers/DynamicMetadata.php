@@ -250,6 +250,17 @@ class DynamicMetadata
                 if ($raw === '') {
                     $raw = $safeTranslated($document, $f->key);
                 }
+                if ($raw === '' && $f->key === 'cetakan_edisi') {
+                    $colVal = $document->edisi ?? null;
+                    $raw = is_scalar($colVal) ? trim((string) $colVal) : '';
+                    if ($raw === '') {
+                        $raw = $safeTranslated($document, 'edisi');
+                    }
+                }
+                if ($raw === '' && $f->key === 'isbn_issn') {
+                    $colVal = $document->isbn ?? null;
+                    $raw = is_scalar($colVal) ? trim((string) $colVal) : '';
+                }
             }
             if ($raw === '' && in_array($f->key, ['tahun_terbit', 'year'], true)) {
                 $raw = trim((string) ($document->tahun_terbit ?: ($document->year ?: ($document->date ? date('Y', strtotime($document->date)) : ''))));
