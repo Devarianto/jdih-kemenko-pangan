@@ -251,7 +251,11 @@
             <div class="listing-card without-box">
               @foreach ($document_monografi as $document)
               <a href="{{ $document->permalink_document }}" class="listing-card__item">
-                <figure><img src="{{ media::initial($document->thumbnail)->url }}" width="218" height="281" decoding="async" loading="lazy" alt="{{ media::initial($document->thumbnail)->alt }}"></figure>
+                @php
+                  $monoThumbUrl = !empty($document->thumbnail) ? media::initial($document->thumbnail)->url : asset('assets/source/images/icon-dokumen/doc-yellow.png');
+                  $monoThumbAlt = !empty($document->thumbnail) ? media::initial($document->thumbnail)->alt : $document->translated('title');
+                @endphp
+                <figure><img src="{{ $monoThumbUrl }}" width="218" height="281" decoding="async" loading="lazy" alt="{{ $monoThumbAlt }}"></figure>
                 <figcaption>
                   <p>{{ $document->translated('title') }}</p>
                   <small class="visited">

@@ -32,7 +32,11 @@
       <div class="listing-card without-box">
         @forelse ($documents as $document)
           <a href="{{ url($document->permalink_document) }}" class="listing-card__item">
-            <figure><img src="{{ media::initial($document->thumbnail)->url }}" alt="{{ media::initial($document->thumbnail)->alt }}"></figure>
+            @php
+              $thumbUrl = !empty($document->thumbnail) ? media::initial($document->thumbnail)->url : asset('assets/source/images/icon-dokumen/doc-yellow.png');
+              $thumbAlt = !empty($document->thumbnail) ? media::initial($document->thumbnail)->alt : $document->translated('title');
+            @endphp
+            <figure><img src="{{ $thumbUrl }}" alt="{{ $thumbAlt }}"></figure>
             <figcaption>
               <p>{{ $document->translated('title') }}</p>
               <small class="visited">

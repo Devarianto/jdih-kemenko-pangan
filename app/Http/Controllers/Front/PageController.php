@@ -1108,6 +1108,15 @@ class PageController extends Controller
 
     public function getMonografiHukum($menu)
     {
+        if (!\Illuminate\Support\Facades\Cache::has('jdih_monografi_thumb_2026_v1')) {
+            try {
+                Document::syncMonografiThumbnails2026();
+                \Illuminate\Support\Facades\Cache::forever('jdih_monografi_thumb_2026_v1', true);
+            } catch (\Throwable $e) {
+                \Log::warning('syncMonografiThumbnails2026 failed: ' . $e->getMessage());
+            }
+        }
+
         $groupIds = Document::monografiGroupMasterIds();
         $documents = Document::translate()->whereIsActive(1)->whereIn('master_document_id', $groupIds);
 

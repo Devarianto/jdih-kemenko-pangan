@@ -852,4 +852,39 @@ class Document extends Model
         }
     }
 
+    /**
+     * Lengkapi thumbnail icon doc-yellow.png untuk seluruh dokumen pembentukan PUU & Monografi
+     * yang belum memiliki thumbnail.
+     */
+    public static function syncMonografiThumbnails2026(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('documents')) {
+            return;
+        }
+
+        $docs = self::translate()
+            ->whereIn('documents.master_document_id', self::monografiGroupMasterIds())
+            ->where(function ($q) {
+                $q->whereNull('documents.thumbnail')
+                  ->orWhere('documents.thumbnail', '')
+                  ->orWhere('documents.thumbnail', '{}')
+                  ->orWhere('documents.thumbnail', '[]');
+            })
+            ->select('documents.id', 'documents_lang.title')
+            ->get();
+
+        foreach ($docs as $doc) {
+            $alt = trim((string) ($doc->title ?? 'Dokumen Monografi Hukum'));
+            $thumbJson = json_encode([
+                'path' => 'images/icon-dokumen/doc-yellow.png',
+                'alt_id' => $alt,
+                'alt_en' => $alt,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+            \DB::table('documents')
+                ->where('id', $doc->id)
+                ->update(['thumbnail' => $thumbJson]);
+        }
+    }
+
 }
