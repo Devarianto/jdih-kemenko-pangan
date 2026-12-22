@@ -230,6 +230,19 @@ class DynamicMetadata
                 : ($values[$f->id] ?? null);
 
             $raw = is_scalar($raw) ? trim((string) $raw) : '';
+            if ($raw === '' && $f->source_column) {
+                $raw = trim((string) ($document->translated($f->source_column) ?? ''));
+            }
+            if ($raw === '' && !$f->source_column) {
+                $colVal = $document->{$f->key} ?? null;
+                $raw = is_scalar($colVal) ? trim((string) $colVal) : '';
+                if ($raw === '') {
+                    $raw = trim((string) ($document->translated($f->key) ?? ''));
+                }
+            }
+            if ($raw === '' && in_array($f->key, ['tahun_terbit', 'year'], true)) {
+                $raw = trim((string) ($document->tahun_terbit ?: ($document->year ?: ($document->date ? date('Y', strtotime($document->date)) : ''))));
+            }
             if ($raw === '' && $f->key === 'jenis_bentuk') {
                 if (in_array($masterId, \App\Models\Document::formationMasterIds(), true)) {
                     $raw = trim((string) (optional($document->master_document)->label ?? ''));
