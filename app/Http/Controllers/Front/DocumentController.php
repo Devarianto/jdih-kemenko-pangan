@@ -101,7 +101,7 @@ class DocumentController extends Controller
     public function getMonografiHukumDetail()
     {
         $id = Permalink::active()->uniqid;
-        $document = Document::whereIsActive(1)->where('master_document_id', Document::MONOGRAFI)->where('id', $id)->firstOrFail();
+        $document = Document::whereIsActive(1)->whereIn('master_document_id', Document::monografiGroupMasterIds())->where('id', $id)->firstOrFail();
         $document->timestamps = false;
         $document->view_count += 1;
         $document->save();

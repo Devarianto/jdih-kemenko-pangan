@@ -86,6 +86,18 @@ class DocumentMonografiController extends Controller
     public function listingFilters()
     {
         return [
+            'master_document_id' => [
+                'label' => 'Klasifikasi Dokumen',
+                'options' => [
+                    Document::MONOGRAFI => 'Monografi Hukum (Buku / Umum)',
+                    Document::PROGRAM_PENYUSUNAN => 'Program Penyusunan PUU',
+                    Document::NASKAH_AKADEMIK => 'Naskah Urgensi / Akademik',
+                    Document::RANCANGAN_PUU => 'Rancangan PUU',
+                    Document::ANALISIS_EVALUASI => 'Analisis & Evaluasi PUU',
+                    Document::RISALAH_PEMBAHASAN => 'Risalah Pembahasan',
+                    Document::KAJIAN_HUKUM => 'Kajian Hukum',
+                ],
+            ],
             'rule_theme_id' => [
                 'label' => 'Tema',
                 'options' => RuleTheme::pluck('label','id')->all(),
@@ -121,7 +133,31 @@ class DocumentMonografiController extends Controller
 
     public function formCallbackAfter($item, $type)
     {
-        return Helper::formCallbackAfter($item, $type);
+        $res = Helper::formCallbackAfter($item, $type);
+
+        // Sinkronkan module permalink agar sesuai dengan Klasifikasi Dokumen (master_document_id)
+        try {
+            $moduleMap = [
+                Document::MONOGRAFI => 'document-monografi',
+                Document::PROGRAM_PENYUSUNAN => 'puu-program-penyusunan',
+                Document::NASKAH_AKADEMIK => 'puu-naskah-urgensi',
+                Document::RANCANGAN_PUU => 'puu-rancangan',
+                Document::ANALISIS_EVALUASI => 'puu-analisis-evaluasi',
+                Document::RISALAH_PEMBAHASAN => 'puu-risalah',
+                Document::KAJIAN_HUKUM => 'puu-kajian-hukum',
+            ];
+            $targetModule = $moduleMap[(int) $item->master_document_id] ?? null;
+            if ($targetModule) {
+                \DB::table('permalinks')
+                    ->where('uniqid', $item->id)
+                    ->where('module', '!=', 'menu')
+                    ->update(['module' => $targetModule]);
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Monografi permalink module sync failed: ' . $e->getMessage());
+        }
+
+        return $res;
     }
 
 
@@ -149,6 +185,23 @@ class DocumentMonografiController extends Controller
             ],
             'thumbnail' => [],
             'image' => [],
+            'master_document_id' => [
+                'label' => 'Klasifikasi Dokumen',
+                'type' => 'select',
+                'options' => [
+                    Document::MONOGRAFI => 'Monografi Hukum (Buku / Umum)',
+                    Document::PROGRAM_PENYUSUNAN => 'Program Penyusunan PUU',
+                    Document::NASKAH_AKADEMIK => 'Naskah Urgensi / Akademik',
+                    Document::RANCANGAN_PUU => 'Rancangan PUU',
+                    Document::ANALISIS_EVALUASI => 'Analisis & Evaluasi PUU',
+                    Document::RISALAH_PEMBAHASAN => 'Risalah Pembahasan',
+                    Document::KAJIAN_HUKUM => 'Kajian Hukum',
+                ],
+                'attributes' => [
+                    'class' => 'required select2',
+                ],
+                'info' => 'Pilih "Monografi Hukum (Buku / Umum)" untuk buku/monografi di luar 6 kategori Dokumen Pembentukan PUU, atau pilih kategori PUU agar otomatis masuk ke menu masing-masing.',
+            ],
             'rule_theme_id' => [
                 'label' => 'Tema Peraturan',
                 'type' => 'select',
