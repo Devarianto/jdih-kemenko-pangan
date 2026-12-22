@@ -998,7 +998,7 @@ class PageController extends Controller
 
     public function getMajalahHukum($menu)
     {
-        $documents = Document::translate()->whereIsActive(1)->where('master_document_id', Document::MAJALAH);
+        $documents = Document::translate()->whereIsActive(1)->whereIn('master_document_id', [Document::MAJALAH, Document::JURNAL]);
 
         if (request()->query('search')) {
             $documents = $documents->where('title', 'like', '%'.request()->query('search').'%');
@@ -1012,7 +1012,7 @@ class PageController extends Controller
 
         $years = Document::select('tahun_terbit')
             ->whereIsActive(1)
-            ->where('master_document_id', Document::MAJALAH)
+            ->whereIn('master_document_id', [Document::MAJALAH, Document::JURNAL])
             ->orderBy('tahun_terbit', 'desc')
             ->groupBy('tahun_terbit')
             ->get();

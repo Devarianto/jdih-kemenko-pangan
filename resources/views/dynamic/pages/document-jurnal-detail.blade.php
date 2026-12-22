@@ -4,7 +4,7 @@
   <section class="detail-pages no-banner">
     <div class="wrapper-content">
       <div class="detail-pages--top">
-        <a href="{{ $menu->permalink }}" class="back">{{ lang::translate('document.back.jurnal') }}</a>
+        <a href="{{ $menu->permalink ?? url('/') }}" class="back">{{ lang::translate('document.back.jurnal') }}</a>
         <div class="medsos">
           <label for="">{{ lang::translate('document.share') }}</label>
           <div class="wrap">

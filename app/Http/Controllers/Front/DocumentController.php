@@ -54,7 +54,9 @@ class DocumentController extends Controller
         $document->view_count += 1;
         $document->save();
         
-        $menu = Menu::fe()->whereIsActive(1)->where('type', 'jurnal-hukum')->first();
+        $menu = Menu::fe()->whereIsActive(1)->where('type', 'jurnal-hukum')->first()
+            ?? Menu::fe()->whereIsActive(1)->where('type', 'majalah-hukum')->first()
+            ?? (object)['permalink' => url('/')];
 
         return view('dynamic.pages.document-jurnal-detail', compact('document', 'menu'));
     }
@@ -80,7 +82,8 @@ class DocumentController extends Controller
         $document->view_count += 1;
         $document->save();
         
-        $menu = Menu::fe()->whereIsActive(1)->where('type', 'majalah-hukum')->first();
+        $menu = Menu::fe()->whereIsActive(1)->where('type', 'majalah-hukum')->first()
+            ?? (object)['permalink' => url('/')];
 
         return view('dynamic.pages.document-article-detail', compact('document', 'menu'));
     }
