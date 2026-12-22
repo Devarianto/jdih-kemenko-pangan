@@ -31,7 +31,7 @@
       </div>
       <div class="listing-card without-box">
         @forelse ($documents as $document)
-          <a href="{{ $document->customPermalink('document-monografi') }}" class="listing-card__item">
+          <a href="{{ url($document->permalink_document) }}" class="listing-card__item">
             <figure><img src="{{ media::initial($document->thumbnail)->url }}" alt="{{ media::initial($document->thumbnail)->alt }}"></figure>
             <figcaption>
               <p>{{ $document->translated('title') }}</p>

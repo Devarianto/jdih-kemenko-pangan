@@ -1130,8 +1130,8 @@ class PageController extends Controller
             ->whereIsActive(1)
             ->whereIn('master_document_id', $groupIds)
             ->whereRaw("COALESCE(NULLIF(tahun_terbit, ''), NULLIF(year, ''), YEAR(date)) IS NOT NULL")
-            ->groupBy('tahun_terbit')
-            ->orderBy('tahun_terbit', 'desc')
+            ->distinct()
+            ->orderByRaw("COALESCE(NULLIF(tahun_terbit, ''), NULLIF(year, ''), YEAR(date)) DESC")
             ->get();
         
         return view('dynamic.pages.document-monografi', compact('menu', 'documents', 'years'));
