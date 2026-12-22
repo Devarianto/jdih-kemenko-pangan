@@ -225,19 +225,30 @@ class DynamicMetadata
             if ($dynamicOnly && $f->source_column) {
                 continue;
             }
+            $safeTranslated = static function ($doc, $field) {
+                try {
+                    if (method_exists($doc, 'translated')) {
+                        $t = $doc->translated($field);
+                        return is_scalar($t) ? trim((string) $t) : '';
+                    }
+                } catch (\Throwable $e) {
+                }
+                return '';
+            };
+
             $raw = $f->source_column
                 ? ($document->{$f->source_column} ?? null)
                 : ($values[$f->id] ?? null);
 
             $raw = is_scalar($raw) ? trim((string) $raw) : '';
             if ($raw === '' && $f->source_column) {
-                $raw = trim((string) ($document->translated($f->source_column) ?? ''));
+                $raw = $safeTranslated($document, $f->source_column);
             }
             if ($raw === '' && !$f->source_column) {
                 $colVal = $document->{$f->key} ?? null;
                 $raw = is_scalar($colVal) ? trim((string) $colVal) : '';
                 if ($raw === '') {
-                    $raw = trim((string) ($document->translated($f->key) ?? ''));
+                    $raw = $safeTranslated($document, $f->key);
                 }
             }
             if ($raw === '' && in_array($f->key, ['tahun_terbit', 'year'], true)) {
