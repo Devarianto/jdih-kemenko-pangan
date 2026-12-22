@@ -120,6 +120,23 @@ class Document {
             $item->touch();
         } catch (\Throwable $e) {}
 
+        // Kunci default thumbnail doc-yellow.png untuk Monografi & Dokumen Pembentukan PUU
+        try {
+            $thumbRaw = trim((string) ($item->thumbnail ?? ''));
+            $isEmptyThumb = $thumbRaw === '' || $thumbRaw === '{}' || $thumbRaw === '[]';
+            if (in_array((int) $item->master_document_id, DocumentModel::monografiGroupMasterIds(), true) && $isEmptyThumb) {
+                $alt = trim((string) ($item->translated('title') ?: $item->title ?: 'Dokumen Monografi Hukum'));
+                $item->thumbnail = json_encode([
+                    'path' => 'images/icon-dokumen/doc-yellow.png',
+                    'alt_id' => $alt,
+                    'alt_en' => $alt,
+                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                $item->save();
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Default monografi thumbnail sync failed: ' . $e->getMessage());
+        }
+
         // CMS Metadata Dinamis
         try {
             DynamicMetadata::save($item);
