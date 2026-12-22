@@ -1108,23 +1108,30 @@ class PageController extends Controller
 
     public function getMonografiHukum($menu)
     {
-        $documents = Document::translate()->whereIsActive(1)->where('master_document_id', Document::MONOGRAFI);
+        $groupIds = Document::monografiGroupMasterIds();
+        $documents = Document::translate()->whereIsActive(1)->whereIn('master_document_id', $groupIds);
 
         if (request()->query('search')) {
             $documents = $documents->where('title', 'like', '%'.request()->query('search').'%');
         }
 
         if (request()->query('year')) {
-            $documents = $documents->where('tahun_terbit', request()->query('year'));
+            $yr = request()->query('year');
+            $documents = $documents->where(function ($q) use ($yr) {
+                $q->where('documents.tahun_terbit', $yr)
+                  ->orWhere('documents.year', $yr)
+                  ->orWhereRaw('YEAR(documents.date) = ?', [$yr]);
+            });
         }
         
         $documents = $documents->orderBy('updated_at', 'desc')->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(12);
 
-        $years = Document::select('tahun_terbit')
+        $years = Document::selectRaw("COALESCE(NULLIF(tahun_terbit, ''), NULLIF(year, ''), YEAR(date)) as tahun_terbit")
             ->whereIsActive(1)
-            ->where('master_document_id', Document::MONOGRAFI)
-            ->orderBy('tahun_terbit', 'desc')
+            ->whereIn('master_document_id', $groupIds)
+            ->whereRaw("COALESCE(NULLIF(tahun_terbit, ''), NULLIF(year, ''), YEAR(date)) IS NOT NULL")
             ->groupBy('tahun_terbit')
+            ->orderBy('tahun_terbit', 'desc')
             ->get();
         
         return view('dynamic.pages.document-monografi', compact('menu', 'documents', 'years'));
