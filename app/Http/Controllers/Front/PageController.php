@@ -48,12 +48,15 @@ class PageController extends Controller
         $popular_documents = Document::translate()->whereIsActive(1)->orderBy('view_count', 'desc')->limit(4)->get();
 
         $menus = [];
-        //Monografi
+        //Monografi (termasuk seluruh dokumen pembentukan PUU)
         $document_monografi = Document::translate()
             ->whereIsActive(1)
             ->where('master_document_id', Document::MONOGRAFI)
             ->orderBy('tahun_terbit', 'desc')->orderBy('created_at','desc');
-        $monografi_count = $document_monografi->count();
+        $monografi_count = Document::translate()
+            ->whereIsActive(1)
+            ->whereIn('master_document_id', Document::monografiGroupMasterIds())
+            ->count();
         $document_monografi = $document_monografi->limit(4)
             ->get();
         $menus['monografi'] = Menu::fe()->whereIsActive(1)->where('type', 'monografi-hukum')->first();

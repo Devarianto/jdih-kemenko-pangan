@@ -40,9 +40,12 @@
       <div class="wrapper-content">
         <h5>{{ lang::translate('document.description') }}</h5>
         <table>
+          @php
+            $isFormationDoc = in_array((int) $document->master_document_id, \App\Models\Document::formationMasterIds(), true);
+          @endphp
           <tr>
             <th>{{ lang::translate('document.content.tipe-dokumen') }}</th>
-            <td>{{ $document->document_type->label ?? $document->master_document->label ?? '-' }}</td>
+            <td>{{ $isFormationDoc ? 'Monografi Hukum' : ($document->document_type->label ?? $document->master_document->label ?? '-') }}</td>
           </tr>
           <tr>
             <th>{{ lang::translate('document.content.judul') }}</th>

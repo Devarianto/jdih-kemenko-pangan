@@ -93,7 +93,7 @@ Route::group(['middleware' => ['web','front', 'visitor-count', 'csp']],function(
 
         if ($permalink->module == 'puu-rancangan' || $permalink->module == 'rancangan-puu') {
             Route::get($permalink->permalink, function() {
-                return app(DocumentController::class)->getPuuDetail(Document::RANCANGAN_PUU, 'dynamic.pages.document-peraturan-detail', 'rancangan-puu');
+                return app(DocumentController::class)->getPuuDetail(Document::RANCANGAN_PUU, 'dynamic.pages.document-naskah-detail', 'rancangan-puu');
             });
         }
 

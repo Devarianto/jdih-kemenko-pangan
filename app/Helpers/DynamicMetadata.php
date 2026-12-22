@@ -35,11 +35,74 @@ class DynamicMetadata
         if (!self::ready()) {
             return collect();
         }
+        self::ensureMonografiTemplate2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
             ->orderBy('id')
             ->get();
+    }
+
+    /**
+     * Pastikan field template Monografi lengkap tersedia di metadata_fields
+     * untuk Monografi dan seluruh dokumen pembentukan PUU (jalan 1x otomatis).
+     */
+    public static function ensureMonografiTemplate2026(): void
+    {
+        if (\Illuminate\Support\Facades\Cache::has('jdih_monografi_template_2026_v1')) {
+            return;
+        }
+        try {
+            $formationExtra = [
+                ['penerbit', 'Penerbit', 'Publisher', 'text', null, 55],
+                ['no_panggil', 'Nomor Panggil', 'Call Number', 'text', null, 85],
+                ['isbn', 'ISBN/ISSN', 'ISBN/ISSN', 'text', null, 86],
+                ['nomor_induk_buku', 'Nomor Induk Buku', 'Book Registration No.', 'text', null, 87],
+            ];
+            foreach (\App\Models\Document::formationMasterIds() as $mId) {
+                foreach ($formationExtra as [$key, $label, $labelEn, $type, $col, $sortId]) {
+                    MetadataField::firstOrCreate(
+                        ['master_document_id' => $mId, 'key' => $key],
+                        [
+                            'label' => $label,
+                            'label_en' => $labelEn,
+                            'type' => $type,
+                            'options' => null,
+                            'source_column' => $col,
+                            'is_required' => false,
+                            'show_in_public' => true,
+                            'sort_id' => $sortId,
+                            'is_active' => true,
+                        ]
+                    );
+                }
+            }
+
+            $monografiExtra = [
+                ['jenis_bentuk', 'Jenis Dokumen Hukum', 'Document Type', 'text', 'jenis_bentuk_peraturan', 15],
+                ['deskripsi_fisik', 'Deskripsi Fisik', 'Physical Description', 'text', 'deskripsi_fisik', 65],
+            ];
+            foreach ($monografiExtra as [$key, $label, $labelEn, $type, $col, $sortId]) {
+                MetadataField::firstOrCreate(
+                    ['master_document_id' => \App\Models\Document::MONOGRAFI, 'key' => $key],
+                    [
+                        'label' => $label,
+                        'label_en' => $labelEn,
+                        'type' => $type,
+                        'options' => null,
+                        'source_column' => $col,
+                        'is_required' => false,
+                        'show_in_public' => true,
+                        'sort_id' => $sortId,
+                        'is_active' => true,
+                    ]
+                );
+            }
+
+            \Illuminate\Support\Facades\Cache::forever('jdih_monografi_template_2026_v1', true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensureMonografiTemplate2026 failed: ' . $e->getMessage());
+        }
     }
 
     /** Field yang diinput lewat widget form (tidak punya source_column). */
@@ -167,6 +230,13 @@ class DynamicMetadata
                 : ($values[$f->id] ?? null);
 
             $raw = is_scalar($raw) ? trim((string) $raw) : '';
+            if ($raw === '' && $f->key === 'jenis_bentuk') {
+                if (in_array($masterId, \App\Models\Document::formationMasterIds(), true)) {
+                    $raw = trim((string) (optional($document->master_document)->label ?? ''));
+                } elseif ($masterId === \App\Models\Document::MONOGRAFI) {
+                    $raw = trim((string) (optional($document->document_type)->label ?? 'Monografi Hukum'));
+                }
+            }
             $rows[] = [
                 'key' => $f->key,
                 'label' => $f->labelFor($lang),

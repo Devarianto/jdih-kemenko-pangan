@@ -231,6 +231,14 @@ class Document extends Model
     }
 
     /**
+     * Master document IDs yang dihitung ke tipe Monografi Hukum (Monografi + Pembentukan PUU).
+     */
+    public static function monografiGroupMasterIds(): array
+    {
+        return array_merge([self::MONOGRAFI], self::formationMasterIds());
+    }
+
+    /**
      * Get Peraturan Terkait (both outgoing and incoming reciprocal relations where target is regulation)
      */
     public function getPeraturanTerkaitList()

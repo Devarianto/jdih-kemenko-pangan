@@ -641,7 +641,7 @@ class StatisticController extends Controller
             [
                 'key' => 'monografi',
                 'label' => 'Monografi',
-                'ids' => [Document::MONOGRAFI],
+                'ids' => Document::monografiGroupMasterIds(),
                 'color' => '#059669',
             ],
             [
@@ -694,33 +694,7 @@ class StatisticController extends Controller
             ];
         }
 
-        // Tambahkan kategori Dokumen Pembentukan PUU untuk metrik akses dokumen
-        $puuIds = [
-            Document::PROGRAM_PENYUSUNAN,
-            Document::NASKAH_AKADEMIK,
-            Document::ANALISIS_EVALUASI,
-            Document::RISALAH_PEMBAHASAN,
-            Document::KAJIAN_HUKUM,
-            Document::RANCANGAN_PUU,
-        ];
-        $puuViews = 0;
-        $puuDownloads = 0;
-        foreach ($puuIds as $mid) {
-            if (isset($rawAgg[$mid])) {
-                $puuViews += (int) $rawAgg[$mid]->total_views;
-                $puuDownloads += (int) $rawAgg[$mid]->total_downloads;
-            }
-        }
-
-        $docAccess = array_merge($fourTypes, [[
-            'key' => 'pembentukan_puu',
-            'label' => 'Pembentukan PUU',
-            'count' => collect($puuIds)->sum(fn ($mid) => (int) ($rawAgg[$mid]->doc_count ?? 0)),
-            'views' => $puuViews,
-            'downloads' => $puuDownloads,
-            'total_access' => $puuViews + $puuDownloads,
-            'color' => '#7c3aed',
-        ]]);
+        $docAccess = $fourTypes;
 
         $visitorSummary = VisitorController::getStats();
         $visitorDaily = Visitor::orderBy('date', 'desc')

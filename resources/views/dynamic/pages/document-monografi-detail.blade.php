@@ -38,6 +38,10 @@
             <th>{{ lang::translate('document.content.tipe-dokumen') }}</th>
             <td>{{ $document->document_type->label }}</td>
           </tr>
+          <tr>
+            <th>{{ lang::translate('document.content.judul') }}</th>
+            <td>{{ $document->translated('title') }}</td>
+          </tr>
           @php $__dmReplace = \App\Helpers\DynamicMetadata::replacesStatic($document); @endphp
           @unless($__dmReplace)
           <tr>
