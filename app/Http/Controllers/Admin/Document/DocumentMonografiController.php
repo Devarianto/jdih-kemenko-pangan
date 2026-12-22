@@ -161,6 +161,9 @@ class DocumentMonografiController extends Controller
     }
 
 
+    /**
+     * Form fields untuk Monografi Hukum dan kategori Pembentukan PUU terpadu.
+     */
     public function formFields($type)
     {
         $form = [

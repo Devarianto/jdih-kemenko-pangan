@@ -98,6 +98,9 @@ class DocumentController extends Controller
         return view('dynamic.pages.document-putusan-detail', compact('document', 'menu'));
     }
 
+    /**
+     * Detail Monografi Hukum (termasuk seluruh kategori Dokumen Pembentukan PUU).
+     */
     public function getMonografiHukumDetail()
     {
         $id = Permalink::active()->uniqid;
