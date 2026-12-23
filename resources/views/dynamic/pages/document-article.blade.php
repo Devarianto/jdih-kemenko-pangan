@@ -55,6 +55,34 @@
   
   @push('head')
     <link rel="stylesheet" type="text/css" href="{{ Vite::asset('resources/assets/sass/pages/document.scss')}}" preload>
+    <style>
+      .listing-card .listing-card__item {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .listing-card .listing-card__item figure {
+        width: 100% !important;
+        height: 250px !important;
+        flex: 0 0 250px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+      .listing-card .listing-card__item figure img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+      }
+      .listing-card .listing-card__item figcaption {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+    </style>
   @endpush
   @push('footer')
     {{-- <script type="module" async type="text/javascript" src="{{ Vite::asset('resources/assets/js/.js') }}"></script> --}}

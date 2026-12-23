@@ -51,8 +51,8 @@ class PageController extends Controller
         //Monografi (termasuk seluruh dokumen pembentukan PUU)
         $document_monografi = Document::translate()
             ->whereIsActive(1)
-            ->where('master_document_id', Document::MONOGRAFI)
-            ->orderBy('tahun_terbit', 'desc')->orderBy('created_at','desc');
+            ->whereIn('master_document_id', Document::monografiGroupMasterIds())
+            ->orderBy('updated_at', 'desc')->orderBy('created_at', 'desc')->orderBy('id', 'desc');
         $monografi_count = Document::translate()
             ->whereIsActive(1)
             ->whereIn('master_document_id', Document::monografiGroupMasterIds())
