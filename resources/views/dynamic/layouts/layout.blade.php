@@ -54,6 +54,47 @@
         <link rel="preload" href="{{ Vite::asset('resources/assets/sass/app.scss') }}" as="style">
         <link rel="stylesheet" href="{{ Vite::asset('resources/assets/sass/app.scss') }}">
         @stack('head')
+        <style>
+          .middle .middle__search {
+            margin-bottom: 28px !important;
+          }
+          .middle .filter-right {
+            margin-bottom: 20px !important;
+          }
+          .listing-rules .listing-rules__item {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px !important;
+          }
+          .listing-rules .listing-rules__item figure {
+            flex: 0 0 200px !important;
+            max-width: 200px !important;
+            min-height: 170px;
+            background: #ffffff;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 10px !important;
+          }
+          .listing-rules .listing-rules__item figure img {
+            width: 100% !important;
+            height: 100% !important;
+            max-height: 180px !important;
+            object-fit: contain !important;
+          }
+          .listing-rules .listing-rules__item figcaption {
+            flex: 1 1 auto !important;
+            max-width: none !important;
+          }
+          @media (max-width: 767px) {
+            .listing-rules .listing-rules__item figure {
+              flex: 0 0 100% !important;
+              max-width: 100% !important;
+              height: 160px !important;
+            }
+          }
+        </style>
     </head>
     <body>
         {!! og::body() !!}
