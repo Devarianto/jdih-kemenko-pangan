@@ -34,7 +34,8 @@ class NaskahUrgensiController extends Controller
     {
         return [
             'title' => 'Judul Naskah',
-            'teu' => 'Pemrakarsa / Penulis',
+            'unit_pemrakarsa' => 'Unit Pemrakarsa',
+            'teu' => 'T.E.U. Badan/Pengarang',
             'lokasi' => 'Unit Kerja',
             'rule_type_id' => 'Bentuk PUU Terkait',
             'date' => 'Tanggal Penyusunan',
@@ -48,8 +49,10 @@ class NaskahUrgensiController extends Controller
             return $item->rule_type->label ?? '-';
         } elseif ($key == 'date') {
             return $value ? date2string($value) : '-';
+        } elseif ($key == 'unit_pemrakarsa') {
+            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
         } elseif ($key == 'teu') {
-            return $value ?: '-';
+            return e($value ?: '-');
         } elseif ($key == 'lokasi') {
             return $value ?: '-';
         }
@@ -59,7 +62,7 @@ class NaskahUrgensiController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'teu', 'lokasi', 'subjek', 'bidang_hukum'];
+        return ['title', 'teu', 'unit_pemrakarsa', 'lokasi', 'subjek', 'bidang_hukum'];
     }
 
     public function listingOrderDefault($res)
@@ -142,9 +145,16 @@ class NaskahUrgensiController extends Controller
             ],
             'teu' => [
                 'subtitle' => 'Pemrakarsa & Substansi',
-                'label' => 'Pemrakarsa / Penulis',
+                'label' => 'T.E.U. Badan/Pengarang',
                 'type' => 'text',
                 'multilang' => true,
+                'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
+            ],
+            'unit_pemrakarsa' => [
+                'label' => 'Unit Pemrakarsa',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Biro Umum dan Hubungan Masyarakat / Asisten Deputi terkait',
             ],
             'lokasi' => [
                 'label' => 'Unit Kerja',

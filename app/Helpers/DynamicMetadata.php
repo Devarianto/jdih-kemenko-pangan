@@ -112,34 +112,41 @@ class DynamicMetadata
      */
     public static function ensureRancanganPemrakarsa2026(): void
     {
-        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_pemrakarsa_2026_v3')) {
+        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_na_pemrakarsa_2026_v4')) {
             return;
         }
         try {
-            MetadataField::firstOrCreate(
-                ['master_document_id' => \App\Models\Document::RANCANGAN_PUU, 'key' => 'pemrakarsa'],
-                [
-                    'label' => 'Pemrakarsa',
-                    'label_en' => 'Initiator',
-                    'type' => 'text',
-                    'options' => null,
-                    'source_column' => 'unit_pemrakarsa',
-                    'is_required' => false,
-                    'show_in_public' => true,
-                    'sort_id' => 25,
-                    'is_active' => true,
-                ]
-            );
+            $targetMasterIds = [
+                \App\Models\Document::RANCANGAN_PUU,
+                \App\Models\Document::NASKAH_AKADEMIK,
+            ];
 
-            $rancanganIds = \DB::table('documents')
-                ->where('master_document_id', \App\Models\Document::RANCANGAN_PUU)
+            foreach ($targetMasterIds as $mId) {
+                MetadataField::firstOrCreate(
+                    ['master_document_id' => $mId, 'key' => 'pemrakarsa'],
+                    [
+                        'label' => 'Pemrakarsa',
+                        'label_en' => 'Initiator',
+                        'type' => 'text',
+                        'options' => null,
+                        'source_column' => 'unit_pemrakarsa',
+                        'is_required' => false,
+                        'show_in_public' => true,
+                        'sort_id' => 25,
+                        'is_active' => true,
+                    ]
+                );
+            }
+
+            $docIds = \DB::table('documents')
+                ->whereIn('master_document_id', $targetMasterIds)
                 ->pluck('id')
                 ->all();
 
-            if (!empty($rancanganIds)) {
+            if (!empty($docIds)) {
                 $defaultTeu = 'Indonesia. Kementerian Koordinator Bidang Pangan';
                 $rows = \DB::table('documents_lang')
-                    ->whereIn('base_id', $rancanganIds)
+                    ->whereIn('base_id', $docIds)
                     ->get(['base_id', 'lang', 'teu', 'unit_pemrakarsa']);
 
                 foreach ($rows as $row) {
@@ -166,7 +173,7 @@ class DynamicMetadata
                 }
             }
 
-            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_pemrakarsa_2026_v3', true);
+            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_na_pemrakarsa_2026_v4', true);
         } catch (\Throwable $e) {
             \Log::warning('ensureRancanganPemrakarsa2026 failed: ' . $e->getMessage());
         }
