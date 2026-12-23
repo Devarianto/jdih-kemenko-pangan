@@ -37,7 +37,8 @@ class RancanganPuuController extends Controller
             'rule_type_id' => 'Bentuk PUU',
             'tahapan_puu_id' => 'Tahapan PUU',
             'status_harmonisasi' => 'Status Harmonisasi',
-            'teu' => 'Unit Pemrakarsa',
+            'unit_pemrakarsa' => 'Unit Pemrakarsa',
+            'teu' => 'T.E.U. Badan/Pengarang',
             'year' => 'Tahun',
             'download_pdf_count' => 'Unduhan',
         ];
@@ -56,8 +57,10 @@ class RancanganPuuController extends Controller
                 'Selesai' => '<span class="badge bg-success">Selesai Harmonisasi</span>',
             ];
             return $badges[$value] ?? ($value ? e($value) : '<span class="badge bg-light text-muted">-</span>');
+        } elseif ($key == 'unit_pemrakarsa') {
+            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
         } elseif ($key == 'teu') {
-            return $value ?: ($item->unit_pemrakarsa ?: '-');
+            return e($value ?: '-');
         }
 
         return e($value);
@@ -65,7 +68,7 @@ class RancanganPuuController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'no_peraturan', 'teu', 'year'];
+        return ['title', 'no_peraturan', 'teu', 'unit_pemrakarsa', 'year'];
     }
 
     public function listingOrderDefault($res)
@@ -204,9 +207,16 @@ class RancanganPuuController extends Controller
             ],
             'teu' => [
                 'subtitle' => 'Pemrakarsa & Substansi Pokok',
+                'label' => 'T.E.U. Badan/Pengarang',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
+            ],
+            'unit_pemrakarsa' => [
                 'label' => 'Unit Pemrakarsa',
                 'type' => 'text',
                 'multilang' => true,
+                'info' => 'Contoh: Biro Umum dan Hubungan Masyarakat / Asisten Deputi terkait',
             ],
             'date' => [
                 'label' => 'Tanggal Penyusunan / Dimulai',

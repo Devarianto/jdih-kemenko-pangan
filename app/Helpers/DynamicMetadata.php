@@ -36,6 +36,7 @@ class DynamicMetadata
             return collect();
         }
         self::ensureMonografiTemplate2026();
+        self::ensureRancanganPemrakarsa2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -102,6 +103,69 @@ class DynamicMetadata
             \Illuminate\Support\Facades\Cache::forever('jdih_monografi_template_2026_v1', true);
         } catch (\Throwable $e) {
             \Log::warning('ensureMonografiTemplate2026 failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Pisahkan field Pemrakarsa (unit_pemrakarsa) dan T.E.U. Badan/Pengarang (teu)
+     * pada Rancangan PUU, serta pindahkan data Unit Pemrakarsa lama dari teu.
+     */
+    public static function ensureRancanganPemrakarsa2026(): void
+    {
+        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_pemrakarsa_2026_v1')) {
+            return;
+        }
+        try {
+            MetadataField::firstOrCreate(
+                ['master_document_id' => \App\Models\Document::RANCANGAN_PUU, 'key' => 'pemrakarsa'],
+                [
+                    'label' => 'Pemrakarsa',
+                    'label_en' => 'Initiator',
+                    'type' => 'text',
+                    'options' => null,
+                    'source_column' => 'unit_pemrakarsa',
+                    'is_required' => false,
+                    'show_in_public' => true,
+                    'sort_id' => 25,
+                    'is_active' => true,
+                ]
+            );
+
+            $rancanganIds = \DB::table('documents')
+                ->where('master_document_id', \App\Models\Document::RANCANGAN_PUU)
+                ->pluck('id')
+                ->all();
+
+            if (!empty($rancanganIds)) {
+                $defaultTeu = 'Indonesia. Kementerian Koordinator Bidang Pangan';
+                $rows = \DB::table('documents_lang')
+                    ->whereIn('document_id', $rancanganIds)
+                    ->get(['id', 'teu', 'unit_pemrakarsa']);
+
+                foreach ($rows as $row) {
+                    $curTeu = trim((string) ($row->teu ?? ''));
+                    $curPemrakarsa = trim((string) ($row->unit_pemrakarsa ?? ''));
+                    $updates = [];
+
+                    $isInstansiDefault = stripos($curTeu, 'Indonesia.') === 0 || stripos($curTeu, 'Indonesia,') === 0;
+                    if ($curTeu !== '' && !$isInstansiDefault) {
+                        if ($curPemrakarsa === '') {
+                            $updates['unit_pemrakarsa'] = $curTeu;
+                        }
+                        $updates['teu'] = $defaultTeu;
+                    } elseif ($curTeu === '') {
+                        $updates['teu'] = $defaultTeu;
+                    }
+
+                    if (!empty($updates)) {
+                        \DB::table('documents_lang')->where('id', $row->id)->update($updates);
+                    }
+                }
+            }
+
+            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_pemrakarsa_2026_v1', true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensureRancanganPemrakarsa2026 failed: ' . $e->getMessage());
         }
     }
 
