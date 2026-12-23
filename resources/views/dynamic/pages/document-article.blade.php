@@ -29,10 +29,14 @@
           </div>
         </form>
       </div>
-      <div class="listing-card">
+      <div class="listing-card without-box">
         @forelse ($documents as $document)
           <a href="{{ $document->permalink_document }}" class="listing-card__item">
-            <figure><img src="{{ media::initial($document->image)->url }}" alt="{{ media::initial($document->image)->alt }}"></figure>
+            @php
+              $artThumbUrl = !empty($document->thumbnail) ? media::initial($document->thumbnail)->url : asset('assets/source/images/icon-dokumen/doc-yellow.png');
+              $artThumbAlt = !empty($document->thumbnail) ? media::initial($document->thumbnail)->alt : $document->translated('title');
+            @endphp
+            <figure><img src="{{ $artThumbUrl }}" alt="{{ $artThumbAlt }}"></figure>
             <figcaption>
               <p>{{ $document->translated('title') }}</p>
               <span>{{ $document->clean_intro }}</span>
@@ -56,11 +60,11 @@
   @push('head')
     <link rel="stylesheet" type="text/css" href="{{ Vite::asset('resources/assets/sass/pages/document.scss')}}" preload>
     <style>
-      .listing-card .listing-card__item {
+      .listing-card.without-box .listing-card__item {
         display: flex !important;
         flex-direction: column !important;
       }
-      .listing-card .listing-card__item figure {
+      .listing-card.without-box .listing-card__item figure {
         width: 100% !important;
         height: 250px !important;
         flex: 0 0 250px !important;
@@ -69,14 +73,13 @@
         justify-content: center !important;
         overflow: hidden !important;
         margin: 0 !important;
-        background: #ffffff !important;
       }
-      .listing-card .listing-card__item figure img {
+      .listing-card.without-box .listing-card__item figure img {
         width: 100% !important;
         height: 100% !important;
         object-fit: contain !important;
       }
-      .listing-card .listing-card__item figcaption {
+      .listing-card.without-box .listing-card__item figcaption {
         flex: 1 1 auto !important;
         display: flex !important;
         flex-direction: column !important;

@@ -750,21 +750,6 @@
         background: grey !important;
         pointer-events: none;
       }
-      .list-monografi .listing-card__item figure {
-        width: 100%;
-        height: 150px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background: #ffffff;
-      }
-      .list-monografi .listing-card__item figure img {
-        width: auto !important;
-        max-width: 100% !important;
-        height: 100% !important;
-        object-fit: contain !important;
-      }
       .banner-homepage__caption .wrap-filter {
         position: relative;
         z-index: 5 !important;
