@@ -112,7 +112,7 @@ class DynamicMetadata
      */
     public static function ensureRancanganPemrakarsa2026(): void
     {
-        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_pemrakarsa_2026_v2')) {
+        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_pemrakarsa_2026_v3')) {
             return;
         }
         try {
@@ -138,30 +138,9 @@ class DynamicMetadata
 
             if (!empty($rancanganIds)) {
                 $defaultTeu = 'Indonesia. Kementerian Koordinator Bidang Pangan';
-
-                // Sinkronkan kolom documents.teu juga (jika berisi nama unit, bukan Indonesia. ...)
-                $mainDocs = \DB::table('documents')
-                    ->whereIn('id', $rancanganIds)
-                    ->get(['id', 'teu']);
-                foreach ($mainDocs as $mDoc) {
-                    $mTeu = trim((string) ($mDoc->teu ?? ''));
-                    $isInstansi = stripos($mTeu, 'Indonesia.') === 0 || stripos($mTeu, 'Indonesia,') === 0;
-                    if ($mTeu !== '' && !$isInstansi) {
-                        \DB::table('documents_lang')
-                            ->where('document_id', $mDoc->id)
-                            ->where(function ($q) {
-                                $q->whereNull('unit_pemrakarsa')->orWhere('unit_pemrakarsa', '');
-                            })
-                            ->update(['unit_pemrakarsa' => $mTeu]);
-                        \DB::table('documents')->where('id', $mDoc->id)->update(['teu' => $defaultTeu]);
-                    } elseif ($mTeu === '') {
-                        \DB::table('documents')->where('id', $mDoc->id)->update(['teu' => $defaultTeu]);
-                    }
-                }
-
                 $rows = \DB::table('documents_lang')
-                    ->whereIn('document_id', $rancanganIds)
-                    ->get(['id', 'teu', 'unit_pemrakarsa']);
+                    ->whereIn('base_id', $rancanganIds)
+                    ->get(['base_id', 'lang', 'teu', 'unit_pemrakarsa']);
 
                 foreach ($rows as $row) {
                     $curTeu = trim((string) ($row->teu ?? ''));
@@ -179,12 +158,15 @@ class DynamicMetadata
                     }
 
                     if (!empty($updates)) {
-                        \DB::table('documents_lang')->where('id', $row->id)->update($updates);
+                        \DB::table('documents_lang')
+                            ->where('base_id', $row->base_id)
+                            ->where('lang', $row->lang)
+                            ->update($updates);
                     }
                 }
             }
 
-            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_pemrakarsa_2026_v2', true);
+            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_pemrakarsa_2026_v3', true);
         } catch (\Throwable $e) {
             \Log::warning('ensureRancanganPemrakarsa2026 failed: ' . $e->getMessage());
         }
