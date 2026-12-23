@@ -85,7 +85,7 @@
                       Unit Pemrakarsa: {{ $document->teu ?: ($document->translated('unit_pemrakarsa') ?: $document->unit_pemrakarsa) }}
                     </div>
                   @endif
-                  <small>{{ $document->translated('intro') }}</small>
+                  <small>{{ $document->clean_intro }}</small>
                 </div>
                 <a href="{{ url($document->permalink_document) }}" class="button button-outline">{{ lang::translate('document.read-more') }}</a>
               </div>

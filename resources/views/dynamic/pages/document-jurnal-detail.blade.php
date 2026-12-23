@@ -17,7 +17,7 @@
         <figcaption>
           <span class="categ-grey" @if (!$document->status_tersedia) style="background-color: #C25A5A; color: #FFF3F3;" @endif>{{ $document->front_status_tersedia }}</span>
           <h3>{{ $document->translated('title') }}</h3>
-          <p>{{ $document->translated('intro') }}</p>
+          <p>{{ $document->clean_intro }}</p>
           <a href="javascript:;" id="scrollBtn" class="button button-icon">
             {{ lang::translate('document.read-more') }}
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">

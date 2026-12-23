@@ -35,7 +35,7 @@
             <figure><img src="{{ media::initial($document->image)->url }}" alt="{{ media::initial($document->image)->alt }}"></figure>
             <figcaption>
               <p>{{ $document->translated('title') }}</p>
-              <span>{{ $document->translated('intro') }}</span>
+              <span>{{ $document->clean_intro }}</span>
               <small class="visited">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
                   <path d="M8 3.5C4.967 3.5 2.399 5.388 1.5 8C2.399 10.612 4.967 12.5 8 12.5C11.033 12.5 13.601 10.612 14.5 8C13.601 5.388 11.033 3.5 8 3.5Z" stroke="#999999" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>

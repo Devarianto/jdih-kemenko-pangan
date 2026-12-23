@@ -17,7 +17,7 @@
         <figcaption>
           <small class="date">{{ $document->translated('edisi') }}</small>
           <h3>{{ $document->translated('title') }}</h3>
-          <p>{{ $document->translated('intro') }}</p>
+          <p>{{ $document->clean_intro }}</p>
           <a href="javascript:;" id="scrollBtn" class="button button-icon">
             {{ lang::translate('document.read-more') }}
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">

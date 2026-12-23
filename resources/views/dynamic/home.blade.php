@@ -248,16 +248,17 @@
               <h5>{{ lang::translate('home.document.monografi') }} ({{ $monografi_count }})</h5>
               <a href="{{ $menus['monografi']->permalink }}" class="readmore">{{ lang::translate('home.read-more') }}</a>
             </div>
-            <div class="listing-card without-box">
+            <div class="listing-card">
               @foreach ($document_monografi as $document)
               <a href="{{ $document->permalink_document }}" class="listing-card__item">
                 @php
                   $monoThumbUrl = !empty($document->thumbnail) ? media::initial($document->thumbnail)->url : asset('assets/source/images/icon-dokumen/doc-yellow.png');
                   $monoThumbAlt = !empty($document->thumbnail) ? media::initial($document->thumbnail)->alt : $document->translated('title');
                 @endphp
-                <figure><img src="{{ $monoThumbUrl }}" width="218" height="281" decoding="async" loading="lazy" alt="{{ $monoThumbAlt }}"></figure>
+                <figure><img src="{{ $monoThumbUrl }}" width="218" height="120" decoding="async" loading="lazy" alt="{{ $monoThumbAlt }}"></figure>
                 <figcaption>
                   <p>{{ $document->translated('title') }}</p>
+                  <span>{{ $document->clean_intro }}</span>
                   <small class="visited">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
                       <path d="M8 3.5C4.967 3.5 2.399 5.388 1.5 8C2.399 10.612 4.967 12.5 8 12.5C11.033 12.5 13.601 10.612 14.5 8C13.601 5.388 11.033 3.5 8 3.5Z" stroke="#999999" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -284,7 +285,7 @@
                 loading="lazy" decoding="async" alt="{{ media::initial($document->thumbnail)->alt }}"></figure>
                 <figcaption>
                   <p>{{ $document->translated('title') }}</p>
-                  <span>{{ $document->translated('intro') }}</span>
+                  <span>{{ $document->clean_intro }}</span>
                   <small class="visited">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
                       <path d="M8 3.5C4.967 3.5 2.399 5.388 1.5 8C2.399 10.612 4.967 12.5 8 12.5C11.033 12.5 13.601 10.612 14.5 8C13.601 5.388 11.033 3.5 8 3.5Z" stroke="#999999" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -414,7 +415,7 @@
                 <figure><img src="{{ media::initial($document->thumbnail)->url }}" width="218" height="120" loading="lazy" decoding="async" alt="{{ media::initial($document->thumbnail)->alt }}"></figure>
                 <figcaption>
                   <p>{{ $document->translated('title') }}</p>
-                  <span>{{ $document->translated('intro') }}</span>
+                  <span>{{ $document->clean_intro }}</span>
                   <small class="visited">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
                       <path d="M8 3.5C4.967 3.5 2.399 5.388 1.5 8C2.399 10.612 4.967 12.5 8 12.5C11.033 12.5 13.601 10.612 14.5 8C13.601 5.388 11.033 3.5 8 3.5Z" stroke="#999999" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -748,6 +749,21 @@
       button.is-disabled {
         background: grey !important;
         pointer-events: none;
+      }
+      .list-monografi .listing-card__item figure {
+        width: 100%;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      .list-monografi .listing-card__item figure img {
+        width: auto !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
       }
       .banner-homepage__caption .wrap-filter {
         position: relative;

@@ -23,7 +23,7 @@
             </div>
           </div>
           <h3>{{ $document->translated('title') }}</h3>
-          <p>{{ $document->translated('intro') }}</p>
+          <p>{{ $document->clean_intro }}</p>
         </div>
       </div>
       <div class="wave">

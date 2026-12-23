@@ -38,7 +38,7 @@
                 <div class="text">
                   <span class="category" @if (!$document->status_berlaku) style="background-color: #C25A5A;" @endif>{{ $document->front_status_berlaku }}</span>
                   <p>{{ $document->translated('title') }}</p>
-                  <small>{{ $document->translated('intro') }}</small>
+                  <small>{{ $document->clean_intro }}</small>
                 </div>
                 <a href="{{ url($document->permalink_document) }}" class="button button-outline">{{ lang::translate('document.read-more') }}</a>
               </div>

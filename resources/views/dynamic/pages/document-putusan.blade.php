@@ -92,9 +92,9 @@
                     <p class="pokok-perkara" style="font-size: 13px; color: #64748b; line-height: 1.4; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                       <strong>Pokok Perkara:</strong> {{ $document->translated('pokok_perkara') }}
                     </p>
-                  @elseif(!empty($document->translated('intro')))
+                  @elseif(!empty($document->clean_intro))
                     <p class="intro" style="font-size: 13px; color: #64748b; line-height: 1.4; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                      {{ $document->translated('intro') }}
+                      {{ $document->clean_intro }}
                     </p>
                   @endif
                 </div>

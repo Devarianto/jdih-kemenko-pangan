@@ -887,4 +887,18 @@ class Document extends Model
         }
     }
 
+    /**
+     * Bersihkan tag HTML (seperti <p style="text-align:justify;">) pada kolom intro.
+     */
+    public function getCleanIntroAttribute(): string
+    {
+        $raw = (string) ($this->translated('intro') ?? '');
+        if ($raw === '') {
+            return '';
+        }
+        $decoded = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $stripped = strip_tags($decoded);
+        return trim((string) preg_replace('/\s+/u', ' ', $stripped));
+    }
+
 }

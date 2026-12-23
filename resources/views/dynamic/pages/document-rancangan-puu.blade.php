@@ -80,10 +80,10 @@
                     🏛️ Unit Pengusul: {{ $document->translated('unit_pemrakarsa') ?: ($document->unit_pemrakarsa ?: 'Kementerian Koordinator Bidang Pangan') }}
                   </div>
 
-                  @if($document->translated('intro'))
+                  @if($document->clean_intro)
                     <div class="rancangan-abstrak-box" style="font-size: 13px; color: #334155; line-height: 1.5; background: #f8fafc; border-left: 3px solid #2563eb; padding: 8px 12px; border-radius: 4px; margin-bottom: 10px;">
                       <strong style="color: #0f172a; font-size: 12px;">Keterangan / Abstrak Rancangan:</strong><br>
-                      {{ Str::limit($document->translated('intro'), 280) }}
+                      {{ Str::limit($document->clean_intro, 280) }}
                     </div>
                   @endif
                 </div>

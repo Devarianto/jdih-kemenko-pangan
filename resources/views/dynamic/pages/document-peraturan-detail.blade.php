@@ -4,8 +4,8 @@
   $hasEnTranslation = !empty($document->has_translation);
   $idTitle = $document->translated('title');
   $enTitle = $document->translation_title ?: $document->translated('title');
-  $idIntro = $document->translated('intro');
-  $enIntro = $document->translation_intro ?: $document->translated('intro');
+  $idIntro = $document->clean_intro;
+  $enIntro = $document->translation_intro ?: $document->clean_intro;
   $idNoPeraturan = $document->no_peraturan;
   $enNoPeraturan = $document->translation_no_peraturan ?: $document->no_peraturan;
   $hasTranslationPdf = !empty($document->translation_pdf) && \Storage::exists($document->translation_pdf);
