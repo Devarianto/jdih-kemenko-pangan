@@ -112,7 +112,7 @@ class DynamicMetadata
      */
     public static function ensureRancanganPemrakarsa2026(): void
     {
-        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_pemrakarsa_2026_v1')) {
+        if (\Illuminate\Support\Facades\Cache::has('jdih_rancangan_pemrakarsa_2026_v2')) {
             return;
         }
         try {
@@ -138,6 +138,27 @@ class DynamicMetadata
 
             if (!empty($rancanganIds)) {
                 $defaultTeu = 'Indonesia. Kementerian Koordinator Bidang Pangan';
+
+                // Sinkronkan kolom documents.teu juga (jika berisi nama unit, bukan Indonesia. ...)
+                $mainDocs = \DB::table('documents')
+                    ->whereIn('id', $rancanganIds)
+                    ->get(['id', 'teu']);
+                foreach ($mainDocs as $mDoc) {
+                    $mTeu = trim((string) ($mDoc->teu ?? ''));
+                    $isInstansi = stripos($mTeu, 'Indonesia.') === 0 || stripos($mTeu, 'Indonesia,') === 0;
+                    if ($mTeu !== '' && !$isInstansi) {
+                        \DB::table('documents_lang')
+                            ->where('document_id', $mDoc->id)
+                            ->where(function ($q) {
+                                $q->whereNull('unit_pemrakarsa')->orWhere('unit_pemrakarsa', '');
+                            })
+                            ->update(['unit_pemrakarsa' => $mTeu]);
+                        \DB::table('documents')->where('id', $mDoc->id)->update(['teu' => $defaultTeu]);
+                    } elseif ($mTeu === '') {
+                        \DB::table('documents')->where('id', $mDoc->id)->update(['teu' => $defaultTeu]);
+                    }
+                }
+
                 $rows = \DB::table('documents_lang')
                     ->whereIn('document_id', $rancanganIds)
                     ->get(['id', 'teu', 'unit_pemrakarsa']);
@@ -163,7 +184,7 @@ class DynamicMetadata
                 }
             }
 
-            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_pemrakarsa_2026_v1', true);
+            \Illuminate\Support\Facades\Cache::forever('jdih_rancangan_pemrakarsa_2026_v2', true);
         } catch (\Throwable $e) {
             \Log::warning('ensureRancanganPemrakarsa2026 failed: ' . $e->getMessage());
         }
