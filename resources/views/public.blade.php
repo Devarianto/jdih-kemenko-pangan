@@ -34,7 +34,7 @@
             display: flex;
             align-items: center;
             position: relative;
-            padding: 110px 0 65px;
+            padding: 128px 0 78px;
             overflow: hidden;
         }
 
@@ -55,14 +55,17 @@
             z-index: 2;
             width: 100%;
             display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
             flex-wrap: wrap;
             gap: 20px;
         }
 
         .pub-hero-text {
-            max-width: 740px;
+            max-width: 780px;
+            margin: 0 auto;
+            text-align: center;
         }
 
         .pub-hero-label {

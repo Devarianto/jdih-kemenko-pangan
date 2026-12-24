@@ -175,7 +175,7 @@
             .banner-middle.pub-hero-banner {
                 position: relative !important;
                 top: auto !important;
-                padding: 86px 0 24px !important;
+                padding: 96px 0 36px !important;
             }
             .banner-middle.pub-hero-banner h2 {
                 font-size: 20px !important;
