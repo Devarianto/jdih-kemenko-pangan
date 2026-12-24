@@ -563,8 +563,15 @@
         }
 
         .pub-card-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: auto !important;
+            min-height: 42px !important;
+            line-height: 1.25 !important;
+            text-align: center !important;
             border-radius: 12px !important;
-            padding: 12px 14px !important;
+            padding: 10px 16px !important;
             font-size: 12.5px !important;
             white-space: nowrap;
         }

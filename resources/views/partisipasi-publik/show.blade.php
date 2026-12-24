@@ -334,6 +334,13 @@
         }
 
         .pp-submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: auto;
+            min-height: 44px;
+            line-height: 1.2;
             background: #003580;
             color: #fff;
             padding: 12px 32px;

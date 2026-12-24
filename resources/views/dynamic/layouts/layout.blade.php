@@ -94,6 +94,101 @@
               height: 160px !important;
             }
           }
+          /* Standarisasi simetri & presisi seluruh tombol */
+          .button,
+          button.button,
+          a.button,
+          input[type="button"].button,
+          input[type="reset"].button,
+          input[type="submit"].button,
+          .button-icon,
+          .button-gradient,
+          .button-outline {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.2 !important;
+            vertical-align: middle !important;
+            box-sizing: border-box !important;
+            text-align: center !important;
+          }
+          .button-full {
+            width: 100% !important;
+          }
+          .button-icon,
+          .button-gradient {
+            gap: 8px !important;
+          }
+          .button > i,
+          .button > svg,
+          .button-icon > i,
+          .button-icon > svg,
+          .button-gradient > i,
+          .button-gradient > svg {
+            flex-shrink: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1 !important;
+            margin: 0 !important;
+            vertical-align: middle !important;
+          }
+          .button > span,
+          .button-gradient > span,
+          .button-outline > span {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.2 !important;
+          }
+          .listing-rules .listing-rules__item figcaption .bottom .button {
+            height: auto !important;
+            min-height: 36px !important;
+            padding: 8px 16px !important;
+            gap: 8px !important;
+            line-height: 1.2 !important;
+          }
+          .listing-rules .listing-rules__item figcaption .wrap-flex .button {
+            height: 40px !important;
+            padding: 0 20px !important;
+            line-height: 1.2 !important;
+          }
+          .box-detail-page__pdf .list-pdf .list-pdf__item .button {
+            height: 40px !important;
+            padding: 0 20px !important;
+            gap: 8px !important;
+            line-height: 1.2 !important;
+          }
+          .jdih-bapanas-btn-abstract,
+          .jdih-bapanas-btn-download {
+            line-height: 1.2 !important;
+            min-height: 34px !important;
+          }
+          button.pp-submit-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: auto !important;
+            min-height: 44px !important;
+            padding: 12px 32px !important;
+            line-height: 1.2 !important;
+          }
+          .pub-card-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: auto !important;
+            min-height: 42px !important;
+            line-height: 1.25 !important;
+            text-align: center !important;
+          }
+          .middle__search button[type="submit"] {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.2 !important;
+            gap: 8px !important;
+          }
         </style>
     </head>
     <body>
