@@ -353,7 +353,6 @@
     <section class="banner-middle pub-hero-banner">
         <div class="wrapper pub-hero-inner">
             <div class="pub-hero-text">
-                <div class="pub-hero-label">⚖️ Pembentukan PUU &middot; e-Regulasi Terintegrasi</div>
                 <h2>@yield('hero-title', 'Partisipasi Publik Rancangan Peraturan')</h2>
                 <p>@yield('hero-desc', 'Sampaikan masukan, tanggapan, dan aspirasi Anda terhadap rancangan peraturan perundang-undangan Kementerian Koordinator Bidang Pangan.')</p>
             </div>
