@@ -38,6 +38,7 @@ class DynamicMetadata
         self::ensureMonografiTemplate2026();
         self::ensureRancanganPemrakarsa2026();
         self::ensurePuuMetadataStandard2026();
+        self::ensureBphnMonografiClean2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -345,6 +346,61 @@ class DynamicMetadata
             \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
         } catch (\Throwable $e) {
             \Log::warning('ensurePuuMetadataStandard2026 failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Standar murni Monografi Hukum BPHN (Permenkumham No. 8 Tahun 2019):
+     * - Nonaktifkan field `unit_penanggungjawab` dan `pemrakarsa` dari publik & CMS
+     *   pada Monografi Hukum dan seluruh dokumen pembentukan PUU.
+     * - Rapikan Lokasi & Penerbit 2 Naskah Urgensi lama (Pergaraman & Neraca Komoditas)
+     *   yang tercatat di master_document_id = MONOGRAFI.
+     */
+    public static function ensureBphnMonografiClean2026(): void
+    {
+        $cacheKey = 'jdih_bphn_monografi_clean_2026_v1';
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return;
+        }
+        try {
+            $D = \App\Models\Document::class;
+            $instansi = 'Kementerian Koordinator Bidang Pangan';
+            $monoGroup = $D::monografiGroupMasterIds();
+
+            // 1. Sembunyikan / nonaktifkan Unit Penanggungjawab & Pemrakarsa dari semua Monografi Hukum
+            MetadataField::whereIn('master_document_id', $monoGroup)
+                ->whereIn('key', ['unit_penanggungjawab', 'pemrakarsa'])
+                ->update([
+                    'is_active' => false,
+                    'show_in_public' => false,
+                ]);
+
+            // 2. Rapikan 2 Naskah Urgensi lama (Pergaraman & Neraca Komoditas) di master MONOGRAFI
+            $oldNuIds = \DB::table('documents_lang')
+                ->where('title', 'like', '%Naskah Urgensi%')
+                ->pluck('base_id')
+                ->unique()
+                ->all();
+
+            if (!empty($oldNuIds)) {
+                \DB::table('documents')
+                    ->whereIn('id', $oldNuIds)
+                    ->where('master_document_id', $D::MONOGRAFI)
+                    ->where(function ($q) {
+                        $q->where('lokasi', 'like', '%BHKS%')
+                          ->orWhere('penerbit', 'like', '%Biro Hukum%')
+                          ->orWhereNull('lokasi')
+                          ->orWhere('lokasi', '');
+                    })
+                    ->update([
+                        'lokasi' => $instansi,
+                        'penerbit' => $instansi,
+                    ]);
+            }
+
+            \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensureBphnMonografiClean2026 failed: ' . $e->getMessage());
         }
     }
 

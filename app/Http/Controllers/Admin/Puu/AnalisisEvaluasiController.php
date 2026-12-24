@@ -37,7 +37,6 @@ class AnalisisEvaluasiController extends Controller
             'title' => 'Judul Analisis & Evaluasi',
             'related_document_id' => 'Peraturan yang Dievaluasi',
             'periode_evaluasi' => 'Periode Evaluasi',
-            'unit_pemrakarsa' => 'Unit Pelaksana',
             'teu' => 'T.E.U. Badan/Pengarang',
             'date' => 'Tanggal Evaluasi',
             'download_pdf_count' => 'Unduhan',
@@ -52,8 +51,6 @@ class AnalisisEvaluasiController extends Controller
             return $value ? date2string($value) : '-';
         } elseif ($key == 'periode_evaluasi') {
             return $value ?: '-';
-        } elseif ($key == 'unit_pemrakarsa') {
-            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
         } elseif ($key == 'teu') {
             return e($value ?: '-');
         }
@@ -63,7 +60,7 @@ class AnalisisEvaluasiController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'periode_evaluasi', 'teu', 'unit_pemrakarsa', 'lokasi', 'metode_evaluasi'];
+        return ['title', 'periode_evaluasi', 'teu', 'lokasi', 'metode_evaluasi'];
     }
 
     public function listingOrderDefault($res)
@@ -139,17 +136,11 @@ class AnalisisEvaluasiController extends Controller
                 'type' => 'text',
             ],
             'teu' => [
-                'subtitle' => 'Pemrakarsa & Pelaksana Evaluasi',
+                'subtitle' => 'Kepengarangan & Lokasi Evaluasi',
                 'label' => 'T.E.U. Badan/Pengarang',
                 'type' => 'text',
                 'multilang' => true,
                 'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
-            ],
-            'unit_pemrakarsa' => [
-                'label' => 'Unit Pelaksana / Tim Evaluasi',
-                'type' => 'text',
-                'multilang' => true,
-                'info' => 'Contoh: Biro Hukum dan Kerja Sama',
             ],
             'lokasi' => [
                 'label' => 'Lokasi',

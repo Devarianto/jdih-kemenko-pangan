@@ -36,7 +36,6 @@ class RisalahPembahasanController extends Controller
         return [
             'title' => 'Judul Risalah / Rapat',
             'related_document_id' => 'Rancangan PUU Terkait',
-            'unit_pemrakarsa' => 'Unit Pemrakarsa',
             'teu' => 'T.E.U. Badan/Pengarang',
             'date' => 'Tanggal Pembahasan',
             'tempat_penetapan' => 'Tempat Pelaksanaan',
@@ -52,8 +51,6 @@ class RisalahPembahasanController extends Controller
             return $value ? date2string($value) : '-';
         } elseif ($key == 'tempat_penetapan') {
             return $value ?: ($item->tempat_terbit ?: '-');
-        } elseif ($key == 'unit_pemrakarsa') {
-            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
         } elseif ($key == 'teu') {
             return e($value ?: '-');
         } elseif ($key == 'pihak_internal') {
@@ -65,7 +62,7 @@ class RisalahPembahasanController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'tempat_penetapan', 'pihak_internal', 'teu', 'unit_pemrakarsa', 'lokasi', 'subjek'];
+        return ['title', 'tempat_penetapan', 'pihak_internal', 'teu', 'lokasi', 'subjek'];
     }
 
     public function listingOrderDefault($res)
@@ -157,17 +154,11 @@ class RisalahPembahasanController extends Controller
                 'info' => 'Contoh: Jakarta',
             ],
             'teu' => [
-                'subtitle' => 'Pemrakarsa & Substansi Pembahasan',
+                'subtitle' => 'Kepengarangan & Substansi Pembahasan',
                 'label' => 'T.E.U. Badan/Pengarang',
                 'type' => 'text',
                 'multilang' => true,
                 'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
-            ],
-            'unit_pemrakarsa' => [
-                'label' => 'Unit Pemrakarsa / Penyelenggara',
-                'type' => 'text',
-                'multilang' => true,
-                'info' => 'Contoh: Biro Hukum dan Kerja Sama / Unit Pemrakarsa terkait',
             ],
             'lokasi' => [
                 'label' => 'Lokasi',

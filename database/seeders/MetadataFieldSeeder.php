@@ -23,7 +23,6 @@ class MetadataFieldSeeder extends Seeder
             ['cetakan_edisi', 'Cetakan/Edisi', 'Edition', 'text', 'edisi'],
             ['tempat_terbit', 'Tempat Terbit', 'Place of Publication', 'text', 'tempat_terbit'],
             ['penerbit', 'Penerbit', 'Publisher', 'text', 'penerbit'],
-            ['unit_penanggungjawab', 'Unit Penanggungjawab', 'Responsible Unit', 'text', null],
             ['tahun_terbit', 'Tahun Terbit', 'Year', 'text', 'year'],
             ['deskripsi_fisik', 'Deskripsi Fisik', 'Physical Description', 'text', 'deskripsi_fisik'],
             ['no_panggil', 'Nomor Panggil', 'Call Number', 'text', 'no_panggil'],

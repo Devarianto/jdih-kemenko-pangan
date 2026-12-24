@@ -60,7 +60,7 @@ class KajianHukumController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'teu', 'unit_pemrakarsa', 'penerbit', 'tempat_terbit', 'no_panggil', 'isbn', 'subjek', 'bidang_hukum'];
+        return ['title', 'teu', 'penerbit', 'tempat_terbit', 'no_panggil', 'isbn', 'subjek', 'bidang_hukum'];
     }
 
     public function listingOrderDefault($res)
@@ -164,12 +164,6 @@ class KajianHukumController extends Controller
                     'class' => 'required',
                 ],
                 'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
-            ],
-            'unit_pemrakarsa' => [
-                'label' => 'Unit Pemrakarsa / Tim Peneliti (Opsional)',
-                'type' => 'text',
-                'multilang' => true,
-                'info' => 'Contoh: Biro Hukum dan Kerja Sama / Deputi terkait',
             ],
             'tempat_terbit' => [
                 'label' => 'Tempat Terbit',
