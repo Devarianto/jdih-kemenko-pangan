@@ -71,7 +71,7 @@
               <div class="wrap-flex">
                 <div class="text">
                   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
-                    <span class="category" @if (!$document->status_berlaku) style="background-color: #C25A5A;" @endif>{{ $document->rule_type->label ?? $document->front_status_berlaku }}</span>
+                    <span class="category">{{ $document->rule_type->label ?? 'Program Penyusunan PUU' }}</span>
                     @if($document->year)
                       <span class="progsun-year" style="font-size: 12px; font-weight: 600; color: #0d47a1;">Tahun {{ $document->year }}</span>
                     @endif
@@ -80,9 +80,9 @@
                     @endif
                   </div>
                   <p>{{ $document->translated('title') }}</p>
-                  @if($document->teu || $document->translated('unit_pemrakarsa') || $document->unit_pemrakarsa)
+                  @if($document->translated('unit_pemrakarsa') || $document->unit_pemrakarsa)
                     <div class="progsun-unit" style="font-size: 13px; color: #1e3a8a; font-weight: 600; margin: 4px 0 6px;">
-                      Unit Pemrakarsa: {{ $document->teu ?: ($document->translated('unit_pemrakarsa') ?: $document->unit_pemrakarsa) }}
+                      Unit Pemrakarsa: {{ $document->translated('unit_pemrakarsa') ?: $document->unit_pemrakarsa }}
                     </div>
                   @endif
                   <small>{{ $document->clean_intro }}</small>

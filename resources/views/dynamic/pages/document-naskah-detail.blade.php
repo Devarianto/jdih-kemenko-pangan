@@ -89,10 +89,6 @@
           </tr>
           @endunless
           @include('dynamic.component.document-dynamic-meta-rows')
-          <tr>
-            <th>{{ lang::translate('document.content.lampiran') }}</th>
-            <td>{!! nl2br($document->translated('lampiran')) !!}</td>
-          </tr>
           @include('dynamic.component.document-bapanas-rows')
           @if (!is_null($document->pdf))
           <tr>

@@ -35,7 +35,11 @@ class DocumentMonografiController extends Controller
 
     public function listingRes()
     {
-        $model = Document::translate()->whereIn('master_document_id', Document::monografiGroupMasterIds());
+        Document::deactivateOrphanRegulasiDocuments();
+
+        $model = Document::translate()
+            ->whereIn('master_document_id', Document::monografiGroupMasterIds())
+            ->withoutOrphanRegulasi();
         
         return $model;
     }

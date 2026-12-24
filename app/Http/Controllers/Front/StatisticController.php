@@ -658,7 +658,9 @@ class StatisticController extends Controller
             ],
         ];
 
+        Document::deactivateOrphanRegulasiDocuments();
         $rawAgg = Document::whereIsActive(1)
+            ->withoutOrphanRegulasi()
             ->select(
                 'master_document_id',
                 DB::raw('COUNT(*) as doc_count'),

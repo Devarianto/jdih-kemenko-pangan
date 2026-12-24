@@ -137,26 +137,7 @@
     </td>
 </tr>
 
-{{-- ROW 3: LAMPIRAN --}}
-<tr class="jdih-bapanas-tr">
-    <th>Lampiran</th>
-    <td>
-        @if(!empty($document->attachment) && \Illuminate\Support\Facades\Storage::exists($document->attachment))
-            <a href="{{ route('document.download', ['type' => 'attachment', 'id' => $document->id]) }}?token={{ Str::random(15) }}" target="_blank" class="jdih-bapanas-btn-download">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                Unduh Dokumen
-            </a>
-        @elseif(!empty($document->pdf) && \Illuminate\Support\Facades\Storage::exists($document->pdf))
-            <a href="{{ route('document.download', ['type' => 'pdf', 'id' => $document->id]) }}?token={{ Str::random(15) }}" target="_blank" class="jdih-bapanas-btn-download">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                Unduh Dokumen
-            </a>
-        @else
-            <span style="color: #94a3b8;">-</span>
-        @endif
-    </td>
-</tr>
-
+@if((int) ($document->master_document_id ?? 0) === \App\Models\Document::PERATURAN)
 {{-- ROW 4: PERATURAN PELAKSANAAN --}}
 <tr class="jdih-bapanas-tr">
     <th>Peraturan Pelaksanaan</th>
@@ -191,6 +172,7 @@
         @endif
     </td>
 </tr>
+@endif
 
 {{-- ROW 5: DOKUMEN TERKAIT --}}
 <tr class="jdih-bapanas-tr jdih-bapanas-row-highlight">

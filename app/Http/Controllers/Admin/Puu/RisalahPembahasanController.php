@@ -24,7 +24,11 @@ class RisalahPembahasanController extends Controller
 
     public function listingRes()
     {
-        return Document::translate()->where('master_document_id', $this->masterId);
+        Document::deactivateOrphanRegulasiDocuments();
+
+        return Document::translate()
+            ->where('master_document_id', $this->masterId)
+            ->withoutOrphanRegulasi();
     }
 
     public function listingFields()
@@ -32,9 +36,10 @@ class RisalahPembahasanController extends Controller
         return [
             'title' => 'Judul Risalah / Rapat',
             'related_document_id' => 'Rancangan PUU Terkait',
+            'unit_pemrakarsa' => 'Unit Pemrakarsa',
+            'teu' => 'T.E.U. Badan/Pengarang',
             'date' => 'Tanggal Pembahasan',
-            'tempat_penetapan' => 'Tempat / Lokasi',
-            'pihak_internal' => 'Peserta / Pihak Terlibat',
+            'tempat_penetapan' => 'Tempat Pelaksanaan',
             'download_pdf_count' => 'Unduhan',
         ];
     }
@@ -46,7 +51,11 @@ class RisalahPembahasanController extends Controller
         } elseif ($key == 'date') {
             return $value ? date2string($value) : '-';
         } elseif ($key == 'tempat_penetapan') {
-            return $value ?: '-';
+            return $value ?: ($item->tempat_terbit ?: '-');
+        } elseif ($key == 'unit_pemrakarsa') {
+            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
+        } elseif ($key == 'teu') {
+            return e($value ?: '-');
         } elseif ($key == 'pihak_internal') {
             return $value ?: ($item->teu ?: '-');
         }
@@ -56,7 +65,7 @@ class RisalahPembahasanController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'tempat_penetapan', 'pihak_internal', 'teu'];
+        return ['title', 'tempat_penetapan', 'pihak_internal', 'teu', 'unit_pemrakarsa', 'lokasi', 'subjek'];
     }
 
     public function listingOrderDefault($res)
@@ -90,6 +99,12 @@ class RisalahPembahasanController extends Controller
     {
         if ($type == 'create') {
             $post['main']['master_document_id'] = $this->masterId;
+        }
+        if (!empty($post['main']['tempat_penetapan']) && empty($post['main']['tempat_terbit'])) {
+            $post['main']['tempat_terbit'] = $post['main']['tempat_penetapan'];
+        }
+        if (!empty($post['main']['year']) && empty($post['main']['tahun_terbit'])) {
+            $post['main']['tahun_terbit'] = $post['main']['year'];
         }
 
         return Helper::formCallbackBefore($post, $item, $type, 'risalah_pembahasan', $this->formFields($type));
@@ -137,16 +152,39 @@ class RisalahPembahasanController extends Controller
                 'type' => 'number',
             ],
             'tempat_penetapan' => [
-                'label' => 'Tempat / Lokasi Pelaksanaan',
+                'label' => 'Tempat Pelaksanaan / Terbit',
                 'type' => 'text',
+                'info' => 'Contoh: Jakarta',
+            ],
+            'teu' => [
+                'subtitle' => 'Pemrakarsa & Substansi Pembahasan',
+                'label' => 'T.E.U. Badan/Pengarang',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
+            ],
+            'unit_pemrakarsa' => [
+                'label' => 'Unit Pemrakarsa / Penyelenggara',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Biro Hukum dan Kerja Sama / Unit Pemrakarsa terkait',
+            ],
+            'lokasi' => [
+                'label' => 'Lokasi',
+                'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
             ],
             'pihak_internal' => [
-                'subtitle' => 'Peserta & Notula Pembahasan',
                 'label' => 'Peserta / Pihak Terlibat',
                 'type' => 'text',
             ],
-            'teu' => [
-                'label' => 'Unit Penyelenggara / Pemrakarsa',
+            'bidang_hukum' => [
+                'label' => 'Bidang Hukum',
+                'type' => 'text',
+                'multilang' => true,
+            ],
+            'subjek' => [
+                'label' => 'Subjek',
                 'type' => 'text',
                 'multilang' => true,
             ],

@@ -41,6 +41,44 @@ class Document extends Model
         return $this->belongsTo(Regulasi::class, 'regulasi_id');
     }
 
+    /**
+     * Kecualikan dokumen yatim (orphan) yang regulasi_id-nya terisi namun baris regulasinya sudah dihapus di e-Regulasi.
+     * Dokumen input manual di CMS (regulasi_id IS NULL) tetap ikut tampil.
+     */
+    public function scopeWithoutOrphanRegulasi($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('documents.regulasi_id')
+              ->orWhereHas('regulasi');
+        });
+    }
+
+    /**
+     * Nonaktifkan (is_active = 0) secara aman dokumen yatim yang induk regulasinya sudah terhapus.
+     */
+    public static function deactivateOrphanRegulasiDocuments(): void
+    {
+        if (\Illuminate\Support\Facades\Cache::has('jdih_deactivate_orphan_regulasi_2026_v1')) {
+            return;
+        }
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('documents') && \Illuminate\Support\Facades\Schema::hasTable('regulasi')) {
+                \DB::table('documents')
+                    ->whereNotNull('regulasi_id')
+                    ->whereNotExists(function ($sub) {
+                        $sub->select(\DB::raw(1))
+                            ->from('regulasi')
+                            ->whereColumn('regulasi.id', 'documents.regulasi_id');
+                    })
+                    ->where('is_active', 1)
+                    ->update(['is_active' => 0]);
+            }
+            \Illuminate\Support\Facades\Cache::forever('jdih_deactivate_orphan_regulasi_2026_v1', true);
+        } catch (\Throwable $e) {
+            \Log::warning('deactivateOrphanRegulasiDocuments failed: ' . $e->getMessage());
+        }
+    }
+
     public function getStageLabelAttribute()
     {
         if ($this->regulasi) {
@@ -427,10 +465,16 @@ class Document extends Model
             })
             ->get();
 
+        // Untuk dokumen non-peraturan, peraturan cukup tampil di "Peraturan Terkait" (hindari duplikasi).
+        $peraturanIds = $isRegulation ? [] : collect($this->getPeraturanTerkaitList())->pluck('document_id')->filter()->map(fn ($v) => (int) $v)->all();
+
         foreach ($incoming as $rel) {
             $doc = $rel->sourceDocument;
             if (!$doc) continue;
             if ($rel->category !== 'dokumen_terkait' && !in_array((int) $doc->master_document_id, $formationIds, true)) {
+                continue;
+            }
+            if (!$isRegulation && ((int) $doc->master_document_id === self::PERATURAN || in_array((int) $doc->id, $peraturanIds, true))) {
                 continue;
             }
             $already = collect($list)->contains(fn ($r) => ($r['document_id'] ?? null) == $doc->id);

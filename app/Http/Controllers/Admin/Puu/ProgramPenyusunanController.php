@@ -27,7 +27,11 @@ class ProgramPenyusunanController extends Controller
 
     public function listingRes()
     {
-        return Document::translate()->where('master_document_id', $this->masterId);
+        Document::deactivateOrphanRegulasiDocuments();
+
+        return Document::translate()
+            ->where('master_document_id', $this->masterId)
+            ->withoutOrphanRegulasi();
     }
 
     public function listingFields()
@@ -36,7 +40,8 @@ class ProgramPenyusunanController extends Controller
             'title' => 'Judul Program',
             'year' => 'Tahun',
             'rule_type_id' => 'Bentuk PUU',
-            'teu' => 'Unit Pemrakarsa',
+            'unit_pemrakarsa' => 'Unit Pemrakarsa',
+            'teu' => 'T.E.U. Badan/Pengarang',
             'no_peraturan' => 'Nomor/Identitas',
             'date' => 'Tanggal Penyusunan',
             'download_pdf_count' => 'Unduhan',
@@ -49,8 +54,10 @@ class ProgramPenyusunanController extends Controller
             return $item->rule_type->label ?? '-';
         } elseif ($key == 'date') {
             return $value ? date2string($value) : '-';
+        } elseif ($key == 'unit_pemrakarsa') {
+            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
         } elseif ($key == 'teu') {
-            return $value ?: ($item->unit_pemrakarsa ?: '-');
+            return e($value ?: '-');
         }
 
         return e($value);
@@ -58,7 +65,7 @@ class ProgramPenyusunanController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'no_peraturan', 'teu', 'year'];
+        return ['title', 'no_peraturan', 'teu', 'unit_pemrakarsa', 'lokasi', 'year'];
     }
 
     public function listingOrderDefault($res)
@@ -153,9 +160,21 @@ class ProgramPenyusunanController extends Controller
             ],
             'teu' => [
                 'subtitle' => 'Pemrakarsa & Substansi',
+                'label' => 'T.E.U. Badan/Pengarang',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
+            ],
+            'unit_pemrakarsa' => [
                 'label' => 'Unit Pemrakarsa',
                 'type' => 'text',
                 'multilang' => true,
+                'info' => 'Contoh: Biro Hukum dan Kerja Sama',
+            ],
+            'lokasi' => [
+                'label' => 'Lokasi',
+                'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
             ],
             'date' => [
                 'label' => 'Tanggal Penyusunan',

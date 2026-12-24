@@ -36,7 +36,7 @@
             <figcaption>
               <div class="wrap-flex">
                 <div class="text">
-                  <span class="category" @if (!$document->status_berlaku) style="background-color: #C25A5A;" @endif>{{ $document->front_status_berlaku }}</span>
+                  <span class="category">Partisipasi Publik</span>
                   <p>{{ $document->translated('title') }}</p>
                   <small>{{ $document->clean_intro }}</small>
                 </div>

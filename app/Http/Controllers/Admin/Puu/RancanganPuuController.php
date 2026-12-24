@@ -27,7 +27,11 @@ class RancanganPuuController extends Controller
 
     public function listingRes()
     {
-        return Document::translate()->where('master_document_id', $this->masterId);
+        Document::deactivateOrphanRegulasiDocuments();
+
+        return Document::translate()
+            ->where('master_document_id', $this->masterId)
+            ->withoutOrphanRegulasi();
     }
 
     public function listingFields()
@@ -217,6 +221,11 @@ class RancanganPuuController extends Controller
                 'type' => 'text',
                 'multilang' => true,
                 'info' => 'Contoh: Biro Umum dan Hubungan Masyarakat / Asisten Deputi terkait',
+            ],
+            'lokasi' => [
+                'label' => 'Lokasi',
+                'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
             ],
             'date' => [
                 'label' => 'Tanggal Penyusunan / Dimulai',

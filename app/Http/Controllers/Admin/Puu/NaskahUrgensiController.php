@@ -27,7 +27,11 @@ class NaskahUrgensiController extends Controller
 
     public function listingRes()
     {
-        return Document::translate()->where('master_document_id', $this->masterId);
+        Document::deactivateOrphanRegulasiDocuments();
+
+        return Document::translate()
+            ->where('master_document_id', $this->masterId)
+            ->withoutOrphanRegulasi();
     }
 
     public function listingFields()
@@ -36,7 +40,7 @@ class NaskahUrgensiController extends Controller
             'title' => 'Judul Naskah',
             'unit_pemrakarsa' => 'Unit Pemrakarsa',
             'teu' => 'T.E.U. Badan/Pengarang',
-            'lokasi' => 'Unit Kerja',
+            'lokasi' => 'Lokasi',
             'rule_type_id' => 'Bentuk PUU Terkait',
             'date' => 'Tanggal Penyusunan',
             'download_pdf_count' => 'Unduhan',
@@ -157,8 +161,9 @@ class NaskahUrgensiController extends Controller
                 'info' => 'Contoh: Biro Umum dan Hubungan Masyarakat / Asisten Deputi terkait',
             ],
             'lokasi' => [
-                'label' => 'Unit Kerja',
+                'label' => 'Lokasi',
                 'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
             ],
             'date' => [
                 'label' => 'Tanggal Penyusunan',

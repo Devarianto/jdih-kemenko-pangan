@@ -24,7 +24,11 @@ class AnalisisEvaluasiController extends Controller
 
     public function listingRes()
     {
-        return Document::translate()->where('master_document_id', $this->masterId);
+        Document::deactivateOrphanRegulasiDocuments();
+
+        return Document::translate()
+            ->where('master_document_id', $this->masterId)
+            ->withoutOrphanRegulasi();
     }
 
     public function listingFields()
@@ -33,7 +37,8 @@ class AnalisisEvaluasiController extends Controller
             'title' => 'Judul Analisis & Evaluasi',
             'related_document_id' => 'Peraturan yang Dievaluasi',
             'periode_evaluasi' => 'Periode Evaluasi',
-            'teu' => 'Unit Pelaksana',
+            'unit_pemrakarsa' => 'Unit Pelaksana',
+            'teu' => 'T.E.U. Badan/Pengarang',
             'date' => 'Tanggal Evaluasi',
             'download_pdf_count' => 'Unduhan',
         ];
@@ -47,8 +52,10 @@ class AnalisisEvaluasiController extends Controller
             return $value ? date2string($value) : '-';
         } elseif ($key == 'periode_evaluasi') {
             return $value ?: '-';
+        } elseif ($key == 'unit_pemrakarsa') {
+            return e($value ?: ($item->unit_pemrakarsa ?: '-'));
         } elseif ($key == 'teu') {
-            return $value ?: ($item->unit_pemrakarsa ?: '-');
+            return e($value ?: '-');
         }
 
         return e($value);
@@ -56,7 +63,7 @@ class AnalisisEvaluasiController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'periode_evaluasi', 'teu', 'metode_evaluasi'];
+        return ['title', 'periode_evaluasi', 'teu', 'unit_pemrakarsa', 'lokasi', 'metode_evaluasi'];
     }
 
     public function listingOrderDefault($res)
@@ -132,9 +139,22 @@ class AnalisisEvaluasiController extends Controller
                 'type' => 'text',
             ],
             'teu' => [
+                'subtitle' => 'Pemrakarsa & Pelaksana Evaluasi',
+                'label' => 'T.E.U. Badan/Pengarang',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
+            ],
+            'unit_pemrakarsa' => [
                 'label' => 'Unit Pelaksana / Tim Evaluasi',
                 'type' => 'text',
                 'multilang' => true,
+                'info' => 'Contoh: Biro Hukum dan Kerja Sama',
+            ],
+            'lokasi' => [
+                'label' => 'Lokasi',
+                'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
             ],
             'date' => [
                 'label' => 'Tanggal Pelaksanaan / Laporan',

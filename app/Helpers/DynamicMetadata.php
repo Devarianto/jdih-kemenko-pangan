@@ -37,6 +37,7 @@ class DynamicMetadata
         }
         self::ensureMonografiTemplate2026();
         self::ensureRancanganPemrakarsa2026();
+        self::ensurePuuMetadataStandard2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -179,6 +180,174 @@ class DynamicMetadata
         }
     }
 
+    /**
+     * Standarisasi metadata seluruh dokumen pembentukan PUU (jalan 1x otomatis):
+     * - field Pemrakarsa/Unit Pelaksana publik, mapping source_column field yang kini punya input native di CMS
+     * - backfill T.E.U. Badan, Unit Pemrakarsa, Lokasi, Penerbit, Tempat/Tahun Terbit, Bahasa, Bidang Hukum.
+     */
+    public static function ensurePuuMetadataStandard2026(): void
+    {
+        $cacheKey = 'jdih_puu_metadata_standard_2026_v5';
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return;
+        }
+        try {
+            $D = \App\Models\Document::class;
+            $instansi = 'Kementerian Koordinator Bidang Pangan';
+            $defaultTeu = 'Indonesia. Kementerian Koordinator Bidang Pangan';
+            $schema = \Illuminate\Support\Facades\Schema::class;
+            $tableOf = static function (string $col) use ($schema) {
+                if ($schema::hasColumn('documents', $col)) return 'documents';
+                if ($schema::hasColumn('documents_lang', $col)) return 'documents_lang';
+                return null;
+            };
+
+            // 1. Field Pemrakarsa / Unit Pelaksana (publik) dari kolom unit_pemrakarsa
+            $pemrakarsaLabels = [
+                $D::RANCANGAN_PUU => ['Pemrakarsa', 'Initiator'],
+                $D::NASKAH_AKADEMIK => ['Pemrakarsa', 'Initiator'],
+                $D::RISALAH_PEMBAHASAN => ['Pemrakarsa', 'Initiator'],
+                $D::PROGRAM_PENYUSUNAN => ['Pemrakarsa', 'Initiator'],
+                $D::ANALISIS_EVALUASI => ['Unit Pelaksana', 'Implementing Unit'],
+                $D::KAJIAN_HUKUM => ['Unit Penyusun', 'Compiling Unit'],
+            ];
+            foreach ($pemrakarsaLabels as $mId => [$lbl, $lblEn]) {
+                $field = MetadataField::firstOrCreate(
+                    ['master_document_id' => $mId, 'key' => 'pemrakarsa'],
+                    [
+                        'label' => $lbl, 'label_en' => $lblEn, 'type' => 'text', 'options' => null,
+                        'source_column' => 'unit_pemrakarsa', 'is_required' => false,
+                        'show_in_public' => true, 'sort_id' => 25, 'is_active' => true,
+                    ]
+                );
+                $field->update(['label' => $lbl, 'label_en' => $lblEn, 'source_column' => 'unit_pemrakarsa', 'is_active' => true, 'show_in_public' => true]);
+            }
+
+            // 2. Mapping source_column (pindahkan nilai lama dari document_metadata_values bila kolom kosong)
+            $formation = [$D::PROGRAM_PENYUSUNAN, $D::NASKAH_AKADEMIK, $D::ANALISIS_EVALUASI, $D::RISALAH_PEMBAHASAN, $D::KAJIAN_HUKUM, $D::RANCANGAN_PUU];
+            $mapping = [];
+            foreach ($formation as $mId) {
+                $mapping[$mId] = ['lokasi' => 'lokasi'];
+            }
+            $mapping[$D::RISALAH_PEMBAHASAN] += ['subjek' => 'subjek', 'bidang_hukum' => 'bidang_hukum'];
+            $mapping[$D::KAJIAN_HUKUM] += [
+                'cetakan_edisi' => 'edisi', 'tempat_terbit' => 'tempat_terbit', 'penerbit' => 'penerbit',
+                'tahun_terbit' => 'tahun_terbit', 'deskripsi_fisik' => 'deskripsi_fisik', 'no_panggil' => 'no_panggil',
+                'isbn' => 'isbn', 'nomor_induk_buku' => 'nomor_induk_buku', 'subjek' => 'subjek',
+                'bahasa' => 'bahasa', 'bidang_hukum' => 'bidang_hukum',
+            ];
+
+            foreach ($mapping as $mId => $pairs) {
+                foreach ($pairs as $key => $col) {
+                    $table = $tableOf($col);
+                    if (!$table) continue;
+                    $field = MetadataField::where('master_document_id', $mId)->where('key', $key)->first();
+                    if (!$field || $field->source_column === $col) continue;
+
+                    $vals = DocumentMetadataValue::where('field_id', $field->id)->get(['document_id', 'value']);
+                    foreach ($vals as $v) {
+                        $val = trim((string) $v->value);
+                        if ($val === '') continue;
+                        if ($table === 'documents') {
+                            \DB::table('documents')->where('id', $v->document_id)
+                                ->where(function ($q) use ($col) { $q->whereNull($col)->orWhere($col, ''); })
+                                ->update([$col => $val]);
+                        } else {
+                            \DB::table('documents_lang')->where('base_id', $v->document_id)
+                                ->where(function ($q) use ($col) { $q->whereNull($col)->orWhere($col, ''); })
+                                ->update([$col => $val]);
+                        }
+                    }
+                    $field->update(['source_column' => $col]);
+                }
+            }
+
+            // 3. Backfill data dokumen pembentukan PUU
+            // Kajian Hukum dikecualikan: bisa berupa buku terbitan pihak luar (TEU/Penerbit bukan Kemenko).
+            $backfillIds = array_values(array_diff($formation, [$D::KAJIAN_HUKUM]));
+            $docs = \DB::table('documents')->whereIn('master_document_id', $backfillIds)->get();
+            $hasCol = [];
+            foreach (['lokasi', 'penerbit', 'tempat_terbit', 'tempat_penetapan', 'tahun_terbit', 'year'] as $c) {
+                $hasCol[$c] = $schema::hasColumn('documents', $c);
+            }
+            $langCols = [];
+            foreach (['teu', 'unit_pemrakarsa', 'bahasa', 'bidang_hukum'] as $c) {
+                $langCols[$c] = $schema::hasColumn('documents_lang', $c);
+            }
+            $customFieldIds = static function (int $mId, string $key) {
+                return MetadataField::where('master_document_id', $mId)->where('key', $key)->whereNull('source_column')->pluck('id')->all();
+            };
+
+            foreach ($docs as $doc) {
+                $docUpdates = [];
+                $movedUnit = '';
+
+                if ($hasCol['lokasi']) {
+                    $lok = trim((string) ($doc->lokasi ?? ''));
+                    if ($lok === '' || stripos($lok, $instansi) === false) {
+                        $movedUnit = $lok;
+                        $docUpdates['lokasi'] = $instansi;
+                    }
+                }
+                if ($hasCol['penerbit'] && trim((string) ($doc->penerbit ?? '')) === '') {
+                    $ids = $customFieldIds((int) $doc->master_document_id, 'penerbit');
+                    $hasCustom = $ids && DocumentMetadataValue::where('document_id', $doc->id)->whereIn('field_id', $ids)->where('value', '!=', '')->exists();
+                    if (!$hasCustom) $docUpdates['penerbit'] = $instansi;
+                }
+                if ($hasCol['tempat_terbit'] && trim((string) ($doc->tempat_terbit ?? '')) === '') {
+                    $ids = $customFieldIds((int) $doc->master_document_id, 'tempat_terbit');
+                    $hasCustom = $ids && DocumentMetadataValue::where('document_id', $doc->id)->whereIn('field_id', $ids)->where('value', '!=', '')->exists();
+                    if (!$hasCustom) {
+                        $tp = $hasCol['tempat_penetapan'] ? trim((string) ($doc->tempat_penetapan ?? '')) : '';
+                        $docUpdates['tempat_terbit'] = $tp !== '' ? $tp : 'Jakarta';
+                    }
+                }
+                if ($hasCol['tahun_terbit'] && $hasCol['year'] && trim((string) ($doc->tahun_terbit ?? '')) === '' && !empty($doc->year)) {
+                    $docUpdates['tahun_terbit'] = $doc->year;
+                }
+                if ($docUpdates) {
+                    \DB::table('documents')->where('id', $doc->id)->update($docUpdates);
+                }
+
+                $langRows = \DB::table('documents_lang')->where('base_id', $doc->id)->get();
+                foreach ($langRows as $row) {
+                    $u = [];
+                    $curTeu = $langCols['teu'] ? trim((string) ($row->teu ?? '')) : '';
+                    $curUnit = $langCols['unit_pemrakarsa'] ? trim((string) ($row->unit_pemrakarsa ?? '')) : '';
+                    if ($langCols['teu']) {
+                        $isDefault = stripos($curTeu, 'Indonesia.') === 0 || stripos($curTeu, 'Indonesia,') === 0;
+                        if (!$isDefault) {
+                            if ($curTeu !== '' && $curUnit === '' && $langCols['unit_pemrakarsa']) {
+                                $u['unit_pemrakarsa'] = $curTeu;
+                                $curUnit = $curTeu;
+                            }
+                            $u['teu'] = $defaultTeu;
+                        }
+                    }
+                    if ($langCols['unit_pemrakarsa'] && $curUnit === '' && $movedUnit !== '') {
+                        $u['unit_pemrakarsa'] = $movedUnit;
+                    }
+                    if ($langCols['bahasa'] && trim((string) ($row->bahasa ?? '')) === '') {
+                        $u['bahasa'] = $row->lang === 'en' ? 'Indonesian' : 'Indonesia';
+                    }
+                    if ($langCols['bidang_hukum']) {
+                        $bh = trim((string) ($row->bidang_hukum ?? ''));
+                        if ($bh === '' || strcasecmp($bh, 'Hukum Administrasi') === 0) {
+                            $u['bidang_hukum'] = 'Hukum Administrasi Negara';
+                        }
+                    }
+                    if ($u) {
+                        \DB::table('documents_lang')->where('base_id', $row->base_id)->where('lang', $row->lang)->update($u);
+                    }
+                }
+            }
+
+            \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensurePuuMetadataStandard2026 failed: ' . $e->getMessage());
+        }
+    }
+
     /** Field yang diinput lewat widget form (tidak punya source_column). */
     public static function editableFields(int $masterId)
     {
@@ -317,6 +486,12 @@ class DynamicMetadata
             $raw = is_scalar($raw) ? trim((string) $raw) : '';
             if ($raw === '' && $f->source_column) {
                 $raw = $safeTranslated($document, $f->source_column);
+                if ($raw === '' && isset($values[$f->id]) && is_scalar($values[$f->id])) {
+                    $raw = trim((string) $values[$f->id]);
+                }
+            }
+            if ($raw === '' && $f->key === 'tempat_terbit') {
+                $raw = trim((string) (($document->tempat_terbit ?? '') ?: ($document->tempat_penetapan ?? '')));
             }
             if ($raw === '' && !$f->source_column) {
                 $colVal = $document->{$f->key} ?? null;

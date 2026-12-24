@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Puu;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 
 use Cactuar\Admin\Traits\Controllers\BaseTrait;
 use Cactuar\Admin\Traits\Controllers\ListingTrait;
@@ -25,31 +24,35 @@ class KajianHukumController extends Controller
 
     public function listingRes()
     {
-        return Document::translate()->where('master_document_id', $this->masterId);
+        Document::deactivateOrphanRegulasiDocuments();
+
+        return Document::translate()
+            ->where('master_document_id', $this->masterId)
+            ->withoutOrphanRegulasi();
     }
 
     public function listingFields()
     {
         return [
-            'title' => 'Judul Kajian Hukum',
-            'teu' => 'Penulis / Peneliti',
-            'bidang_hukum' => 'Bidang Hukum',
-            'subjek' => 'Subjek',
-            'date' => 'Tanggal Kajian',
+            'title' => 'Judul Kajian / Monografi',
+            'teu' => 'T.E.U. Badan / Pengarang',
+            'penerbit' => 'Penerbit',
+            'tempat_terbit' => 'Tempat Terbit',
+            'tahun_terbit' => 'Tahun Terbit',
+            'no_panggil' => 'No. Panggil',
+            'status_tersedia' => 'Status Tersedia',
             'download_pdf_count' => 'Unduhan',
         ];
     }
 
     public function listingCallback($key, $value, $item, $type)
     {
-        if ($key == 'date') {
-            return $value ? date2string($value) : '-';
-        } elseif ($key == 'teu') {
-            return $value ?: '-';
-        } elseif ($key == 'bidang_hukum') {
-            return $value ?: '-';
-        } elseif ($key == 'subjek') {
-            return $value ?: '-';
+        if ($key === 'tahun_terbit') {
+            return e($value ?: ($item->year ?: ($item->date ? date('Y', strtotime($item->date)) : '-')));
+        } elseif ($key === 'status_tersedia') {
+            return $item->front_status_tersedia;
+        } elseif (in_array($key, ['teu', 'penerbit', 'tempat_terbit', 'no_panggil'], true)) {
+            return e($value ?: '-');
         }
 
         return e($value);
@@ -57,7 +60,7 @@ class KajianHukumController extends Controller
 
     public function listingSearchs()
     {
-        return ['title', 'teu', 'bidang_hukum', 'subjek'];
+        return ['title', 'teu', 'unit_pemrakarsa', 'penerbit', 'tempat_terbit', 'no_panggil', 'isbn', 'subjek', 'bidang_hukum'];
     }
 
     public function listingOrderDefault($res)
@@ -68,20 +71,28 @@ class KajianHukumController extends Controller
     public function listingFilters()
     {
         $years = Document::where('master_document_id', $this->masterId)
-            ->whereNotNull('year')
+            ->whereRaw("COALESCE(NULLIF(tahun_terbit, ''), NULLIF(year, '')) IS NOT NULL")
+            ->selectRaw("COALESCE(NULLIF(tahun_terbit, ''), NULLIF(year, '')) as yr")
             ->distinct()
-            ->orderBy('year', 'desc')
-            ->pluck('year', 'year')
+            ->orderBy('yr', 'desc')
+            ->pluck('yr', 'yr')
             ->all();
 
         return [
-            'year' => [
-                'label' => 'Tahun',
+            'tahun_terbit' => [
+                'label' => 'Tahun Terbit',
                 'options' => $years,
             ],
             'rule_theme_id' => [
                 'label' => 'Tematik',
                 'options' => RuleTheme::pluck('label', 'id')->all(),
+            ],
+            'status_tersedia' => [
+                'label' => 'Status Tersedia',
+                'options' => [
+                    1 => 'Ya (Tersedia)',
+                    0 => 'Tidak',
+                ],
             ],
         ];
     }
@@ -95,6 +106,15 @@ class KajianHukumController extends Controller
     {
         if ($type == 'create') {
             $post['main']['master_document_id'] = $this->masterId;
+            if (!isset($post['main']['status_tersedia']) || $post['main']['status_tersedia'] === '') {
+                $post['main']['status_tersedia'] = 1;
+            }
+        }
+
+        if (!empty($post['main']['tahun_terbit'])) {
+            $post['main']['year'] = $post['main']['tahun_terbit'];
+        } elseif (!empty($post['main']['year'])) {
+            $post['main']['tahun_terbit'] = $post['main']['year'];
         }
 
         return Helper::formCallbackBefore($post, $item, $type, 'kajian_hukum', $this->formFields($type));
@@ -107,111 +127,178 @@ class KajianHukumController extends Controller
 
     public function formFields($type)
     {
-        // Opsi dokumen peraturan terkait (unik per judul)
-        $relatedDocs = Document::dropdownOptions([
-            Document::PERATURAN,
-            Document::RANCANGAN_PUU
-        ]);
-
         $form = [
             'title' => [
-                'label' => 'Judul Kajian Hukum',
+                'subtitle' => 'Identitas Kajian / Monografi Hukum',
+                'label' => 'Judul Kajian / Penelitian Hukum',
                 'type' => 'text',
                 'multilang' => true,
                 'attributes' => [
                     'class' => 'required title',
-                ]
+                ],
             ],
             'permalink' => [
-                'type' => 'permalink'
+                'type' => 'permalink',
+            ],
+            'jenis_bentuk_peraturan' => [
+                'label' => 'Jenis Dokumen Hukum',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Kajian Hukum / Hasil Penelitian Hukum',
             ],
             'rule_theme_id' => [
-                'label' => 'Tematik',
+                'label' => 'Tematik Kebijakan',
                 'type' => 'select',
                 'options' => RuleTheme::pluck('label', 'id')->toArray(),
                 'attributes' => [
-                    'class' => 'select2'
-                ]
+                    'class' => 'select2',
+                ],
             ],
+
             'teu' => [
-                'label' => 'Penulis / Tim Peneliti / Lembaga Pengkaji',
+                'subtitle' => 'Kepengarangan & Penerbitan (Standar Monografi BPHN)',
+                'label' => 'T.E.U. Badan / Pengarang',
                 'type' => 'text',
                 'multilang' => true,
                 'attributes' => [
-                    'class' => 'required'
-                ]
+                    'class' => 'required',
+                ],
+                'info' => 'Contoh: Indonesia. Kementerian Koordinator Bidang Pangan',
             ],
-            'date' => [
-                'label' => 'Tanggal Publikasi / Kajian',
+            'unit_pemrakarsa' => [
+                'label' => 'Unit Pemrakarsa / Tim Peneliti (Opsional)',
                 'type' => 'text',
-                'attributes' => [
-                    'class' => 'datepicker required'
-                ]
+                'multilang' => true,
+                'info' => 'Contoh: Biro Hukum dan Kerja Sama / Deputi terkait',
             ],
-            'year' => [
-                'label' => 'Tahun Terbit / Kajian',
+            'tempat_terbit' => [
+                'label' => 'Tempat Terbit',
+                'type' => 'text',
+                'info' => 'Contoh: Jakarta',
+            ],
+            'penerbit' => [
+                'label' => 'Penerbit',
+                'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
+            ],
+            'tahun_terbit' => [
+                'label' => 'Tahun Terbit',
                 'type' => 'number',
+                'attributes' => [
+                    'class' => 'required',
+                    'minlength' => 4,
+                ],
+            ],
+            'edisi' => [
+                'label' => 'Cetakan / Edisi',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Cetakan Pertama',
+            ],
+
+            'deskripsi_fisik' => [
+                'subtitle' => 'Deskripsi Fisik & Bibliografi Monografi',
+                'label' => 'Deskripsi Fisik',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: x, 142 hlm.; A4',
+            ],
+            'no_panggil' => [
+                'label' => 'Nomor Panggil',
+                'type' => 'text',
+            ],
+            'isbn' => [
+                'label' => 'ISBN / ISSN',
+                'type' => 'text',
+            ],
+            'nomor_induk_buku' => [
+                'label' => 'Nomor Induk Buku',
+                'type' => 'text',
             ],
             'subjek' => [
-                'label' => 'Subjek Kajian',
+                'label' => 'Subjek / Kata Kunci',
                 'type' => 'text',
                 'multilang' => true,
+                'info' => 'Pisahkan beberapa kata kunci dengan tanda " - "',
             ],
             'bidang_hukum' => [
                 'label' => 'Bidang Hukum',
                 'type' => 'text',
                 'multilang' => true,
+                'info' => 'Contoh: Hukum Administrasi Negara',
             ],
-            'related_document_id' => [
-                'label' => 'Dokumen Hukum / PUU Terkait (Opsional)',
+            'bahasa' => [
+                'label' => 'Bahasa',
+                'type' => 'text',
+                'multilang' => true,
+                'info' => 'Contoh: Indonesia',
+            ],
+            'lokasi' => [
+                'label' => 'Lokasi',
+                'type' => 'text',
+                'info' => 'Contoh: Kementerian Koordinator Bidang Pangan',
+            ],
+            'status_tersedia' => [
+                'label' => 'Status Tersedia',
                 'type' => 'select',
-                'options' => ['' => '-- Tidak Ada Dokumen Terkait --'] + $relatedDocs,
-                'attributes' => [
-                    'class' => 'select2'
-                ]
+                'options' => [
+                    1 => 'Ya (Tersedia)',
+                    0 => 'Tidak',
+                ],
             ],
+
             'intro' => [
-                'subtitle' => 'Substansi & Rekomendasi Kajian',
-                'label' => 'Latar Belakang & Ringkasan Eksekutif',
+                'subtitle' => 'Ringkasan & Substansi Kajian',
+                'label' => 'Ringkasan Eksekutif / Abstrak Kajian',
                 'type' => 'textarea',
                 'multilang' => true,
                 'attributes' => [
-                    'class' => 'ckeditor'
-                ]
+                    'class' => 'ckeditor',
+                ],
             ],
             'kesimpulan' => [
-                'label' => 'Kesimpulan Hasil Kajian',
+                'label' => 'Kesimpulan Hasil Kajian (Opsional)',
                 'type' => 'textarea',
                 'multilang' => true,
                 'attributes' => [
-                    'class' => 'ckeditor'
-                ]
+                    'class' => 'ckeditor',
+                ],
             ],
             'rekomendasi' => [
-                'label' => 'Rekomendasi Kebijakan / Formulasi PUU',
+                'label' => 'Rekomendasi Kebijakan (Opsional)',
                 'type' => 'textarea',
                 'multilang' => true,
                 'attributes' => [
-                    'class' => 'ckeditor'
-                ]
+                    'class' => 'ckeditor',
+                ],
             ],
+
             'pdf_name' => [
-                'subtitle' => 'Berkas Dokumen Kajian',
+                'subtitle' => 'Berkas Dokumen & Cover',
                 'label' => 'Nama Berkas PDF',
                 'type' => 'text',
                 'multilang' => true,
             ],
             'pdf' => [
-                'label' => 'Naskah Laporan Kajian Hukum (PDF)',
+                'label' => 'Naskah Fullteks Kajian Hukum (PDF)',
                 'type' => 'file',
                 'attributes' => [
-                    'class' => 'required'
-                ]
+                    'class' => 'required',
+                    'accept' => 'pdf',
+                ],
+            ],
+            'abstract' => [
+                'label' => 'Berkas Abstrak PDF (Opsional)',
+                'type' => 'file',
+                'is_delete' => true,
+                'attributes' => [
+                    'accept' => 'pdf',
+                ],
             ],
             'attachment' => [
-                'label' => 'Lampiran Tambahan (Bahan Analisis / Data Pendukung)',
+                'label' => 'Lampiran Pendukung (Opsional)',
                 'type' => 'file',
-                'is_delete' => true
+                'is_delete' => true,
             ],
             'thumbnail' => [
                 'label' => 'Thumbnail Cover',
@@ -222,18 +309,18 @@ class KajianHukumController extends Controller
                     'cfind-thumb' => '240x220',
                     'cfind-convert' => 'webp',
                     'cfind-alt' => 1,
-                ]
+                ],
             ],
         ];
 
         if ($type == 'edit') {
-            unset($form['pdf']['attributes']);
+            unset($form['pdf']['attributes']['class']);
         }
 
         $form += [
             'meta' => [
-                'type' => 'meta'
-            ]
+                'type' => 'meta',
+            ],
         ];
 
         return $form;

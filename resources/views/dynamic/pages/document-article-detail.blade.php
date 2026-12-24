@@ -79,10 +79,6 @@
           @endunless
           @include('dynamic.component.document-dynamic-meta-rows')
           <tr>
-            <th>{{ lang::translate('document.content.lampiran') }}</th>
-            <td>{!! nl2br($document->translated('lampiran')) !!}</td>
-          </tr>
-          <tr>
             <th>{{ lang::translate('document.content.jumlah-unduh') }}</th>
             <td>{{ lang::translate('document.content.count.download', ['count' => num2string($document->download_pdf_count)]) }}</td>
           </tr>

@@ -49,13 +49,16 @@ class PageController extends Controller
 
         $menus = [];
         //Monografi (termasuk seluruh dokumen pembentukan PUU)
+        Document::deactivateOrphanRegulasiDocuments();
         $document_monografi = Document::translate()
             ->whereIsActive(1)
             ->whereIn('master_document_id', Document::monografiGroupMasterIds())
+            ->withoutOrphanRegulasi()
             ->orderBy('updated_at', 'desc')->orderBy('created_at', 'desc')->orderBy('id', 'desc');
         $monografi_count = Document::translate()
             ->whereIsActive(1)
             ->whereIn('master_document_id', Document::monografiGroupMasterIds())
+            ->withoutOrphanRegulasi()
             ->count();
         $document_monografi = $document_monografi->limit(4)
             ->get();
@@ -1117,8 +1120,12 @@ class PageController extends Controller
             }
         }
 
+        Document::deactivateOrphanRegulasiDocuments();
         $groupIds = Document::monografiGroupMasterIds();
-        $documents = Document::translate()->whereIsActive(1)->whereIn('master_document_id', $groupIds);
+        $documents = Document::translate()
+            ->whereIsActive(1)
+            ->whereIn('master_document_id', $groupIds)
+            ->withoutOrphanRegulasi();
 
         if (request()->query('search')) {
             $documents = $documents->where('title', 'like', '%'.request()->query('search').'%');
