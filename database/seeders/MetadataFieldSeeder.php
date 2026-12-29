@@ -39,6 +39,7 @@ class MetadataFieldSeeder extends Seeder
     {
         return [
             ['teu', 'T.E.U Orang/Badan', 'Author / Entity', 'text', 'teu'],
+            ['jenis_bentuk', 'Jenis/Bentuk', 'Type / Form', 'text', 'jenis_bentuk_peraturan'],
             ['cetakan_edisi', 'Cetakan/Edisi', 'Edition', 'text', 'edisi'],
             ['tempat_terbit', 'Tempat Terbit', 'Place of Publication', 'text', 'tempat_terbit'],
             ['penerbit', 'Penerbit', 'Publisher', 'text', 'penerbit'],

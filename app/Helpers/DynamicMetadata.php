@@ -39,6 +39,7 @@ class DynamicMetadata
         self::ensureRancanganPemrakarsa2026();
         self::ensurePuuMetadataStandard2026();
         self::ensureBphnMonografiClean2026();
+        self::ensureArtikelJenisBentuk2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -404,6 +405,65 @@ class DynamicMetadata
         }
     }
 
+    /**
+     * Tambahkan metadata Jenis/Bentuk pada Artikel/Jurnal, Majalah, dan Kliping (jalan 1x otomatis).
+     */
+    public static function ensureArtikelJenisBentuk2026(): void
+    {
+        $cacheKey = 'jdih_artikel_jenis_bentuk_2026_v1';
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return;
+        }
+        try {
+            $D = \App\Models\Document::class;
+            $targets = [
+                $D::JURNAL => 'Artikel Hukum',
+                $D::MAJALAH => 'Majalah Hukum',
+                $D::KLIPING => 'Kliping Hukum',
+            ];
+
+            foreach ($targets as $mId => $defaultLabel) {
+                $field = MetadataField::firstOrCreate(
+                    ['master_document_id' => $mId, 'key' => 'jenis_bentuk'],
+                    [
+                        'label' => 'Jenis/Bentuk',
+                        'label_en' => 'Type / Form',
+                        'type' => 'text',
+                        'options' => null,
+                        'source_column' => 'jenis_bentuk_peraturan',
+                        'is_required' => false,
+                        'show_in_public' => true,
+                        'sort_id' => 25,
+                        'is_active' => true,
+                    ]
+                );
+                $field->update([
+                    'label' => 'Jenis/Bentuk',
+                    'label_en' => 'Type / Form',
+                    'source_column' => 'jenis_bentuk_peraturan',
+                    'show_in_public' => true,
+                    'sort_id' => 25,
+                    'is_active' => true,
+                ]);
+
+                // Backfill dokumen lama jika jenis_bentuk_peraturan masih kosong
+                if (Schema::hasColumn('documents', 'jenis_bentuk_peraturan')) {
+                    \DB::table('documents')
+                        ->where('master_document_id', $mId)
+                        ->where(function ($q) {
+                            $q->whereNull('jenis_bentuk_peraturan')
+                              ->orWhere('jenis_bentuk_peraturan', '');
+                        })
+                        ->update(['jenis_bentuk_peraturan' => $defaultLabel]);
+                }
+            }
+
+            \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensureArtikelJenisBentuk2026 failed: ' . $e->getMessage());
+        }
+    }
+
     /** Field yang diinput lewat widget form (tidak punya source_column). */
     public static function editableFields(int $masterId)
     {
@@ -575,6 +635,8 @@ class DynamicMetadata
                     $raw = trim((string) (optional($document->master_document)->label ?? ''));
                 } elseif ($masterId === \App\Models\Document::MONOGRAFI) {
                     $raw = trim((string) (optional($document->document_type)->label ?? 'Monografi Hukum'));
+                } elseif (in_array($masterId, [\App\Models\Document::JURNAL, \App\Models\Document::MAJALAH, \App\Models\Document::KLIPING], true)) {
+                    $raw = trim((string) (optional($document->document_type)->label ?? optional($document->master_document)->label ?? 'Artikel Hukum'));
                 }
             }
             $rows[] = [
