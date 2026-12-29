@@ -44,6 +44,7 @@ class MetadataFieldSeeder extends Seeder
             ['tempat_terbit', 'Tempat Terbit', 'Place of Publication', 'text', 'tempat_terbit'],
             ['penerbit', 'Penerbit', 'Publisher', 'text', 'penerbit'],
             ['tahun_terbit', 'Tahun Terbit', 'Year', 'text', 'tahun_terbit'],
+            ['tanggal_penetapan', 'Tanggal Penetapan/Pengundangan/Dibacakan', 'Date of Enactment/Promulgation/Pronouncement', 'text', null],
             ['sumber', 'Sumber', 'Source', 'text', 'sumber'],
             ['subjek', 'Subjek', 'Subject', 'text', 'subjek'],
             ['bahasa', 'Bahasa', 'Language', 'text', 'bahasa'],

@@ -123,6 +123,10 @@
             <td>{{ $document->tempat_peradilan ?: '-' }}</td>
           </tr>
           <tr>
+            <th>Penerbit</th>
+            <td>{{ trim((string) ($document->penerbit ?? '')) ?: '-' }}</td>
+          </tr>
+          <tr>
             <th>{{ lang::translate('document.content.sumber') }}</th>
             <td>{{ $document->translated('sumber') ?: '-' }}</td>
           </tr>

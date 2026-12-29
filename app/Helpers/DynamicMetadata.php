@@ -40,6 +40,7 @@ class DynamicMetadata
         self::ensurePuuMetadataStandard2026();
         self::ensureBphnMonografiClean2026();
         self::ensureArtikelJenisBentuk2026();
+        self::ensureArtikelTglPenetapan2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -461,6 +462,51 @@ class DynamicMetadata
             \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
         } catch (\Throwable $e) {
             \Log::warning('ensureArtikelJenisBentuk2026 failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Tambahkan metadata Tanggal Penetapan/Pengundangan/Dibacakan pada Artikel/Jurnal, Majalah, dan Kliping (jalan 1x otomatis).
+     * Dikosongkan dulu agar tampil "-".
+     */
+    public static function ensureArtikelTglPenetapan2026(): void
+    {
+        $cacheKey = 'jdih_artikel_tgl_penetapan_2026_v1';
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return;
+        }
+        try {
+            $D = \App\Models\Document::class;
+            $targets = [$D::JURNAL, $D::MAJALAH, $D::KLIPING];
+
+            foreach ($targets as $mId) {
+                $field = MetadataField::firstOrCreate(
+                    ['master_document_id' => $mId, 'key' => 'tanggal_penetapan'],
+                    [
+                        'label' => 'Tanggal Penetapan/Pengundangan/Dibacakan',
+                        'label_en' => 'Date of Enactment/Promulgation/Pronouncement',
+                        'type' => 'text',
+                        'options' => null,
+                        'source_column' => null,
+                        'is_required' => false,
+                        'show_in_public' => true,
+                        'sort_id' => 65,
+                        'is_active' => true,
+                    ]
+                );
+                $field->update([
+                    'label' => 'Tanggal Penetapan/Pengundangan/Dibacakan',
+                    'label_en' => 'Date of Enactment/Promulgation/Pronouncement',
+                    'source_column' => null,
+                    'show_in_public' => true,
+                    'sort_id' => 65,
+                    'is_active' => true,
+                ]);
+            }
+
+            \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensureArtikelTglPenetapan2026 failed: ' . $e->getMessage());
         }
     }
 

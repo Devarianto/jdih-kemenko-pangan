@@ -230,6 +230,10 @@ class DocumentPutusanController extends Controller
                 'label' => 'Tempat Peradilan',
                 'type' => 'text'
             ],
+            'penerbit' => [
+                'label' => 'Penerbit',
+                'type' => 'text'
+            ],
             'pemohon' => [
                 'label' => 'Pemohon / Penggugat / Pihak Terkait',
                 'type' => 'text',
