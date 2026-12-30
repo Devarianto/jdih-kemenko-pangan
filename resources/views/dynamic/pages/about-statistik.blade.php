@@ -27,6 +27,152 @@
     section.middle .stat-summary-cards {
       margin: 16px 0 28px !important;
     }
+    .bphn-section-heading {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0f172a;
+      margin: 44px 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bphn-section-heading::before {
+      content: '';
+      width: 5px;
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #2563eb 0%, #0d47a1 100%);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .bphn-section-heading {
+      color: #f8fafc !important;
+    }
+    .bphn-top-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .bphn-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .bphn-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+    }
+    .bphn-card__header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .bphn-card__icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bphn-card__body {
+      padding: 18px;
+      flex: 1 1 auto;
+    }
+    .bphn-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .bphn-pill-row:last-child {
+      margin-bottom: 0;
+    }
+    .bphn-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .bphn-visitor-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .bphn-visitor-kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .bphn-visitor-kpi span {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .bphn-visitor-kpi strong {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    [data-theme="dark"] .bphn-card,
+    [data-theme="dark"] .bphn-visitor-kpi {
+      background: #111c2d !important;
+      border-color: #243247 !important;
+    }
+    [data-theme="dark"] .bphn-card__header,
+    [data-theme="dark"] .bphn-pill-row {
+      background: #0f172a !important;
+      border-color: #243247 !important;
+      color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .bphn-visitor-kpi strong {
+      color: #f8fafc !important;
+    }
+    @media (max-width: 991px) {
+      .bphn-top-grid,
+      .bphn-two-col {
+        grid-template-columns: 1fr !important;
+      }
+      .bphn-visitor-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
   </style>
 
   <section class="middle">
@@ -37,6 +183,51 @@
         <p>{{ $content->translated('description') }}</p>
       </div>
       @endforeach
+
+      {{-- 1. STATISTIK DOKUMEN HUKUM --}}
+      @if(isset($overviewStats))
+      <h3 class="bphn-section-heading" style="margin-top: 20px;">Statistik Dokumen Hukum</h3>
+      <div class="bphn-top-grid">
+        <div class="bphn-card">
+          <div class="bphn-card__header">
+            <span class="bphn-card__icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            Total Dokumen Hukum
+          </div>
+          <div class="bphn-card__body">
+            <div style="font-size: 40px; font-weight: 800; color: #0f172a; line-height: 1.05;">
+              {{ number_format($overviewStats['total_four_types'], 0, ',', '.') }}
+            </div>
+            <div style="font-size: 12.5px; color: #64748b; margin: 4px 0 14px;">Seluruh dokumen hukum terpublikasi</div>
+            <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.03em;">Rincian per Jenis</div>
+            @foreach($overviewStats['four_types'] as $ft)
+              <div class="bphn-pill-row">
+                <span>{{ $ft['label'] }}</span>
+                <span class="bphn-pill-badge" style="background: {{ $ft['color'] }};">{{ number_format($ft['count'], 0, ',', '.') }}</span>
+              </div>
+            @endforeach
+          </div>
+        </div>
+
+        <div class="bphn-card" id="allDocsYearWrapper">
+          <div class="bphn-card__header">
+            <span class="bphn-card__icon" style="background: #059669;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            Distribusi Dokumen Hukum per Tahun
+          </div>
+          <div class="bphn-card__body" style="min-height: 290px;">
+            <div style="height: 290px; position: relative;">
+              <canvas id="allDocsYearChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      @endif
+
+      {{-- 2. STATISTIK PERATURAN PERUNDANG-UNDANGAN --}}
+      <h3 class="bphn-section-heading">Statistik Peraturan Perundang-undangan</h3>
 
       {{-- KPI SUMMARY CARDS --}}
       <div class="stat-summary-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 30px 0 40px;">
@@ -544,89 +735,110 @@
         </button>
       </div>
 
-      {{-- SECTION 2B: STATISTIK 4 TIPE DOKUMEN HUKUM & PENGUNJUNG MENGAKSES DOKUMEN HUKUM --}}
-      @if(isset($overviewStats))
-      <div class="overview-stat-section" style="margin-top: 60px;">
-        <div class="overview-stat-grid">
-          {{-- CARD A: 4 TIPE DOKUMEN HUKUM --}}
-          <div class="overview-stat-card" id="fourTypesChartWrapper">
-            <div class="middle__subtitle" style="margin-bottom: 16px;">
-              <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="width: 4px; height: 18px; background: #2563eb; border-radius: 2px;"></span>
-                Jumlah Seluruh Dokumen Hukum (4 Tipe)
-              </h5>
-              <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
-                Perbandingan koleksi Peraturan, Monografi, Artikel, dan Putusan (Total: {{ number_format($overviewStats['total_four_types'], 0, ',', '.') }} dokumen).
-              </p>
-            </div>
-            <div style="height: 290px; position: relative;">
-              <canvas id="fourTypesChart"></canvas>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px;">
-              @foreach($overviewStats['four_types'] as $ft)
-                <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 12.5px;">
-                  <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-                    <span style="width: 9px; height: 9px; border-radius: 50%; background: {{ $ft['color'] }};"></span>
-                    {{ $ft['label'] }}
-                  </span>
-                  <span style="font-weight: 700;">{{ number_format($ft['count'], 0, ',', '.') }}</span>
-                </div>
-              @endforeach
-            </div>
+      {{-- SECTION 2B: KOMPOSISI JENIS & STATUS KEBERLAKUAN PUU --}}
+      <div class="bphn-two-col">
+        <div class="bphn-card" id="puuDoughnutWrapper">
+          <div class="bphn-card__header">
+            <span class="bphn-card__icon" style="background: #0ea5e9;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            </span>
+            Komposisi Jenis Dokumen Peraturan Perundang-undangan
           </div>
-
-          {{-- CARD B: PENGUNJUNG MENGAKSES DOKUMEN HUKUM --}}
-          <div class="overview-stat-card" id="docAccessChartWrapper">
-            <div class="middle__subtitle" style="margin-bottom: 16px;">
-              <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="width: 4px; height: 18px; background: #10b981; border-radius: 2px;"></span>
-                Pengunjung Mengakses Dokumen Hukum
-              </h5>
-              <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
-                Jumlah tayangan (view) &amp; unduhan (download) per kategori dokumen, serta total pengunjung portal ({{ number_format($overviewStats['visitor_summary']['total'] ?? 0, 0, ',', '.') }}).
-              </p>
-            </div>
-            <div style="height: 290px; position: relative;">
-              <canvas id="docAccessChart"></canvas>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px;">
-              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="font-size: 11px; color: #64748b;">Hari Ini</div>
-                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['today'] ?? 0, 0, ',', '.') }}</div>
-              </div>
-              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="font-size: 11px; color: #64748b;">Kemarin</div>
-                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['yesterday'] ?? 0, 0, ',', '.') }}</div>
-              </div>
-              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="font-size: 11px; color: #64748b;">Bulan Ini</div>
-                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['month'] ?? 0, 0, ',', '.') }}</div>
-              </div>
-              <div style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="font-size: 11px; color: #64748b;">Total</div>
-                <div style="font-size: 14px; font-weight: 700;">{{ number_format($overviewStats['visitor_summary']['total'] ?? 0, 0, ',', '.') }}</div>
-              </div>
+          <div class="bphn-card__body">
+            <div style="height: 300px; position: relative;">
+              <canvas id="puuDoughnutChart"></canvas>
             </div>
           </div>
         </div>
 
-        {{-- TREN HARIAN PENGUNJUNG PORTAL --}}
-        <div class="overview-stat-card" id="visitorTrendChartWrapper" style="margin-top: 24px;">
-          <div class="middle__subtitle" style="margin-bottom: 14px;">
-            <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-              <span style="width: 4px; height: 18px; background: #0ea5e9; border-radius: 2px;"></span>
-              Tren Kunjungan Harian Portal JDIH (14 Hari Terakhir)
-            </h5>
-            <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
-              Rekap jumlah pengunjung harian portal JDIH Kemenko Pangan langsung dari database.
-            </p>
+        <div class="bphn-card" id="puuStatusHBarWrapper">
+          <div class="bphn-card__header">
+            <span class="bphn-card__icon" style="background: #10b981;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+            Status Keberlakuan Peraturan Perundang-undangan
           </div>
-          <div style="height: 260px; position: relative;">
-            <canvas id="visitorTrendChart"></canvas>
+          <div class="bphn-card__body">
+            <div style="height: 300px; position: relative;">
+              <canvas id="puuStatusHBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {{-- 3. STATISTIK AKSES DOKUMEN HUKUM --}}
+      @if(isset($overviewStats))
+      <h3 class="bphn-section-heading">Statistik Akses Dokumen Hukum</h3>
+      <div class="bphn-card" style="margin-bottom: 20px;" id="monthlyViewsWrapper">
+        <div class="bphn-card__header">
+          <span class="bphn-card__icon" style="background: #2563eb;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          Views Dokumen Hukum per Bulan (Total: {{ number_format($overviewStats['total_views'] ?? 0, 0, ',', '.') }})
+        </div>
+        <div class="bphn-card__body">
+          <div style="height: 300px; position: relative;">
+            <canvas id="monthlyViewsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bphn-card" style="margin-bottom: 20px;" id="monthlyDownloadsWrapper">
+        <div class="bphn-card__header">
+          <span class="bphn-card__icon" style="background: #059669;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </span>
+          Downloads Dokumen Hukum per Bulan (Total: {{ number_format($overviewStats['total_downloads'] ?? 0, 0, ',', '.') }})
+        </div>
+        <div class="bphn-card__body">
+          <div style="height: 300px; position: relative;">
+            <canvas id="monthlyDownloadsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      {{-- 4. STATISTIK JUMLAH PENGUNJUNG --}}
+      <h3 class="bphn-section-heading">Statistik Jumlah Pengunjung</h3>
+      <div class="bphn-visitor-kpis">
+        <div class="bphn-visitor-kpi">
+          <span>Hari Ini</span>
+          <strong>{{ number_format($overviewStats['visitor_summary']['today'] ?? 0, 0, ',', '.') }}</strong>
+        </div>
+        <div class="bphn-visitor-kpi">
+          <span>Kemarin</span>
+          <strong>{{ number_format($overviewStats['visitor_summary']['yesterday'] ?? 0, 0, ',', '.') }}</strong>
+        </div>
+        <div class="bphn-visitor-kpi">
+          <span>Bulan Ini</span>
+          <strong>{{ number_format($overviewStats['visitor_summary']['month'] ?? 0, 0, ',', '.') }}</strong>
+        </div>
+        <div class="bphn-visitor-kpi">
+          <span>Total Pengunjung</span>
+          <strong>{{ number_format($overviewStats['visitor_summary']['total'] ?? 0, 0, ',', '.') }}</strong>
+        </div>
+      </div>
+
+      <div class="bphn-card" id="visitorMonthlyWrapper" style="margin-bottom: 24px;">
+        <div class="bphn-card__header">
+          <span class="bphn-card__icon" style="background: #0ea5e9;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          Pengunjung per Bulan ({{ $overviewStats['visitor_year'] ?? date('Y') }})
+        </div>
+        <div class="bphn-card__body">
+          <div style="height: 300px; position: relative;">
+            <canvas id="visitorMonthlyChart"></canvas>
           </div>
         </div>
       </div>
       @endif
+
+      {{-- hidden compat stubs for legacy chart ids if referenced --}}
+      <div style="display:none;">
+        <canvas id="fourTypesChart"></canvas>
+        <canvas id="docAccessChart"></canvas>
+        <canvas id="visitorTrendChart"></canvas>
+      </div>
 
       {{-- SECTION 3: TABEL MATRIKS PERBANDINGAN JENIS PERATURAN & TAHUN --}}
       <div class="matrix-section" style="margin-top: 60px;">
@@ -894,6 +1106,12 @@
       let chartFourTypes = null;
       let chartDocAccess = null;
       let chartVisitorTrend = null;
+      let chartAllDocsYear = null;
+      let chartPuuDoughnut = null;
+      let chartPuuStatusHBar = null;
+      let chartMonthlyViews = null;
+      let chartMonthlyDownloads = null;
+      let chartVisitorMonthly = null;
       let currentStats = @json($stats);
       let currentMatrix = @json($matrix);
       let currentOverviewStats = @json($overviewStats ?? null);
@@ -912,8 +1130,10 @@
       document.addEventListener("DOMContentLoaded", function() {
         initChartPeraturan(currentStats.by_type);
         initChartStatus(currentStats.by_year);
+        initPuuExtraCharts(currentStats);
         if (currentOverviewStats) {
           initOverviewCharts(currentOverviewStats);
+          initBphnCharts(currentOverviewStats);
         }
         bindFilterEvents();
         fetchPublicDocuments(1);
@@ -946,7 +1166,7 @@
             chartStatus.options.plugins.legend.labels.color = c.legend;
             chartStatus.update('none');
           }
-          [chartFourTypes, chartDocAccess, chartVisitorTrend].forEach((ch) => {
+          [chartFourTypes, chartDocAccess, chartVisitorTrend, chartAllDocsYear, chartPuuStatusHBar, chartMonthlyViews, chartMonthlyDownloads, chartVisitorMonthly].forEach((ch) => {
             if (ch && ch.options && ch.options.scales) {
               if (ch.options.scales.x && ch.options.scales.x.ticks) ch.options.scales.x.ticks.color = c.xTick;
               if (ch.options.scales.y && ch.options.scales.y.ticks) ch.options.scales.y.ticks.color = c.yTick;
@@ -957,6 +1177,11 @@
             }
             if (ch) ch.update('none');
           });
+          if (chartPuuDoughnut) {
+            chartPuuDoughnut.options.plugins.legend.labels.color = c.legend;
+            chartPuuDoughnut.data.datasets[0].borderColor = document.documentElement.getAttribute('data-theme') === 'dark' ? '#111c2d' : '#ffffff';
+            chartPuuDoughnut.update('none');
+          }
         }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       }
 
@@ -1050,6 +1275,173 @@
                 y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
               },
               plugins: { legend: { position: 'bottom', labels: { color: tc.legend } } }
+            }
+          });
+        }
+      }
+
+      function initPuuExtraCharts(stats) {
+        const tc = getStatChartColors();
+
+        const elDough = document.getElementById('puuDoughnutChart');
+        if (elDough && stats && Array.isArray(stats.by_type)) {
+          if (chartPuuDoughnut) chartPuuDoughnut.destroy();
+          const items = stats.by_type.filter(i => i.count > 0);
+          chartPuuDoughnut = new Chart(elDough.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: items.length ? items.map(i => `${i.label} (${i.count})`) : ['Tidak Ada Data'],
+              datasets: [{
+                data: items.length ? items.map(i => i.count) : [1],
+                backgroundColor: items.length ? items.map(i => i.color) : ['#cbd5e1'],
+                borderWidth: 2,
+                borderColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#111c2d' : '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: { position: 'bottom', labels: { color: tc.legend, font: { size: 12 }, boxWidth: 12, padding: 12 } }
+              }
+            }
+          });
+        }
+
+        const elHBar = document.getElementById('puuStatusHBarChart');
+        if (elHBar && stats && stats.summary) {
+          if (chartPuuStatusHBar) chartPuuStatusHBar.destroy();
+          const bCount = stats.summary.status_berlaku ? stats.summary.status_berlaku.count : 0;
+          const tCount = stats.summary.status_tidak_berlaku ? stats.summary.status_tidak_berlaku.count : 0;
+          chartPuuStatusHBar = new Chart(elHBar.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ['Berlaku', 'Tidak Berlaku'],
+              datasets: [{
+                label: 'Jumlah Peraturan',
+                data: [bCount, tCount],
+                backgroundColor: ['#16a34a', '#dc2626'],
+                borderRadius: 6,
+                barThickness: 26
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } },
+                y: { grid: { display: false }, ticks: { color: tc.xTick, font: { size: 12, weight: '600' } } }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+      }
+
+      function initBphnCharts(ov) {
+        const tc = getStatChartColors();
+        const months = ov.monthly_labels || ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+        const typeMeta = (ov.four_types || []).map(i => ({ key: i.key, label: i.label, color: i.color }));
+
+        const elAllYear = document.getElementById('allDocsYearChart');
+        if (elAllYear && Array.isArray(ov.all_docs_by_year)) {
+          if (chartAllDocsYear) chartAllDocsYear.destroy();
+          chartAllDocsYear = new Chart(elAllYear.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ov.all_docs_by_year.map(i => i.year),
+              datasets: [{
+                label: 'Dokumen Hukum',
+                data: ov.all_docs_by_year.map(i => i.count),
+                backgroundColor: '#059669',
+                borderRadius: 6,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick, font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        const makeLineDatasets = (sourceObj) => typeMeta.map(t => ({
+          label: t.label,
+          data: (sourceObj && Array.isArray(sourceObj[t.key])) ? sourceObj[t.key] : Array(12).fill(0),
+          borderColor: t.color,
+          backgroundColor: t.color,
+          borderWidth: 2.5,
+          tension: 0.35,
+          pointRadius: 3.5,
+          fill: false
+        }));
+
+        const elViews = document.getElementById('monthlyViewsChart');
+        if (elViews) {
+          if (chartMonthlyViews) chartMonthlyViews.destroy();
+          chartMonthlyViews = new Chart(elViews.getContext('2d'), {
+            type: 'line',
+            data: { labels: months, datasets: makeLineDatasets(ov.monthly_views) },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { position: 'top', labels: { color: tc.legend, usePointStyle: true, boxWidth: 8 } } }
+            }
+          });
+        }
+
+        const elDownloads = document.getElementById('monthlyDownloadsChart');
+        if (elDownloads) {
+          if (chartMonthlyDownloads) chartMonthlyDownloads.destroy();
+          chartMonthlyDownloads = new Chart(elDownloads.getContext('2d'), {
+            type: 'line',
+            data: { labels: months, datasets: makeLineDatasets(ov.monthly_downloads) },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { position: 'top', labels: { color: tc.legend, usePointStyle: true, boxWidth: 8 } } }
+            }
+          });
+        }
+
+        const elVisMonth = document.getElementById('visitorMonthlyChart');
+        if (elVisMonth && Array.isArray(ov.visitor_monthly)) {
+          if (chartVisitorMonthly) chartVisitorMonthly.destroy();
+          chartVisitorMonthly = new Chart(elVisMonth.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: months,
+              datasets: [{
+                label: 'Pengunjung',
+                data: ov.visitor_monthly,
+                backgroundColor: '#0ea5e9',
+                borderRadius: 6,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false }, ticks: { color: tc.xTick } },
+                y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, color: tc.yTick } }
+              },
+              plugins: { legend: { display: false } }
             }
           });
         }
@@ -1301,6 +1693,7 @@
 
         initChartPeraturan(data.by_type);
         initChartStatus(data.by_year);
+        initPuuExtraCharts(data);
       }
 
       function renderMatrixUI(matrix) {

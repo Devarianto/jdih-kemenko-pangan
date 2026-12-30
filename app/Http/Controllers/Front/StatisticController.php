@@ -712,10 +712,93 @@ class StatisticController extends Controller
             })
             ->toArray();
 
+        // 1. Distribusi seluruh Dokumen Hukum (4 tipe) per Tahun
+        $allGroupIds = [];
+        foreach ($typeGroups as $grp) {
+            $allGroupIds = array_merge($allGroupIds, $grp['ids']);
+        }
+        $allGroupIds = array_values(array_unique($allGroupIds));
+
+        $allDocsByYearRaw = Document::whereIsActive(1)
+            ->withoutOrphanRegulasi()
+            ->whereIn('master_document_id', $allGroupIds)
+            ->selectRaw("COALESCE(NULLIF(CAST(year AS UNSIGNED), 0), NULLIF(CAST(tahun_terbit AS UNSIGNED), 0), YEAR(date), YEAR(created_at)) as doc_year, COUNT(*) as total_count")
+            ->groupBy('doc_year')
+            ->orderBy('doc_year', 'asc')
+            ->get();
+
+        $allDocsByYear = [];
+        foreach ($allDocsByYearRaw as $row) {
+            $y = (int) $row->doc_year;
+            if ($y >= 1945 && $y <= ((int) date('Y') + 1)) {
+                $allDocsByYear[] = [
+                    'year' => $y,
+                    'count' => (int) $row->total_count,
+                ];
+            }
+        }
+
+        // 2. Views & Downloads Dokumen Hukum per Bulan (Jan-Des) per 4 Tipe
+        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $idToGroupKey = [];
+        foreach ($typeGroups as $grp) {
+            foreach ($grp['ids'] as $mid) {
+                $idToGroupKey[$mid] = $grp['key'];
+            }
+        }
+
+        $monthlyViews = [];
+        $monthlyDownloads = [];
+        foreach ($typeGroups as $grp) {
+            $monthlyViews[$grp['key']] = array_fill(0, 12, 0);
+            $monthlyDownloads[$grp['key']] = array_fill(0, 12, 0);
+        }
+
+        $accessRaw = Document::whereIsActive(1)
+            ->withoutOrphanRegulasi()
+            ->whereIn('master_document_id', $allGroupIds)
+            ->selectRaw("master_document_id, MONTH(COALESCE(NULLIF(updated_at, '0000-00-00 00:00:00'), NULLIF(date, '0000-00-00'), created_at)) as m_idx, COALESCE(SUM(view_count), 0) as sum_views, COALESCE(SUM(download_pdf_count), 0) as sum_dl")
+            ->groupBy('master_document_id', 'm_idx')
+            ->get();
+
+        foreach ($accessRaw as $row) {
+            $m = (int) $row->m_idx;
+            $gKey = $idToGroupKey[(int) $row->master_document_id] ?? null;
+            if ($gKey && $m >= 1 && $m <= 12) {
+                $monthlyViews[$gKey][$m - 1] += (int) $row->sum_views;
+                $monthlyDownloads[$gKey][$m - 1] += (int) $row->sum_dl;
+            }
+        }
+
+        $totalViewsAll = array_sum(array_column($fourTypes, 'views'));
+        $totalDownloadsAll = array_sum(array_column($fourTypes, 'downloads'));
+
+        // 3. Pengunjung per Bulan (Jan-Des) pada tahun terbaru yang tersedia
+        $visitorYear = (int) (Visitor::max(DB::raw('YEAR(date)')) ?: date('Y'));
+        $visitorMonthlyArr = array_fill(0, 12, 0);
+        $visitorMonthlyRaw = Visitor::whereYear('date', $visitorYear)
+            ->selectRaw('MONTH(date) as m_idx, COALESCE(SUM(visitor), 0) as sum_visitor')
+            ->groupBy('m_idx')
+            ->get();
+        foreach ($visitorMonthlyRaw as $row) {
+            $m = (int) $row->m_idx;
+            if ($m >= 1 && $m <= 12) {
+                $visitorMonthlyArr[$m - 1] = (int) $row->sum_visitor;
+            }
+        }
+
         return [
             'total_four_types' => $totalFourTypes,
+            'total_views' => $totalViewsAll,
+            'total_downloads' => $totalDownloadsAll,
             'four_types' => $fourTypes,
+            'all_docs_by_year' => $allDocsByYear,
             'doc_access' => $docAccess,
+            'monthly_labels' => $monthNames,
+            'monthly_views' => $monthlyViews,
+            'monthly_downloads' => $monthlyDownloads,
+            'visitor_year' => $visitorYear,
+            'visitor_monthly' => $visitorMonthlyArr,
             'visitor_summary' => $visitorSummary,
             'visitor_daily' => $visitorDaily,
         ];
