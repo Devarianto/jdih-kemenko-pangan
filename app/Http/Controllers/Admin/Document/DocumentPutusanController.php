@@ -137,6 +137,8 @@ class DocumentPutusanController extends Controller
                     $post['il8n'][$l]['jenis_peradilan'] = 'Mahkamah Konstitusi';
                     $post['il8n'][$l]['singkatan_peradilan'] = 'MK';
                 }
+                // Putusan MK bersifat final dan mengikat -> otomatis Berkekuatan Hukum Tetap
+                $post['main']['status_berlaku'] = 1;
             }
         }
 
@@ -255,11 +257,12 @@ class DocumentPutusanController extends Controller
                 'multilang' => true,
             ],
             'status_berlaku' => [
-                'label' => 'Status Putusan (1 = Berlaku/BHT, 0 = Tidak Berlaku)',
+                'label' => 'Status Putusan (Otomatis Berkekuatan Hukum Tetap untuk Putusan MK)',
                 'type' => 'select',
                 'options' => [
-                    1 => 'Berlaku / Berkekuatan Hukum Tetap',
-                    0 => 'Tidak Berlaku / Gugur'
+                    1 => 'Berkekuatan Hukum Tetap',
+                    2 => 'Belum Berkekuatan Hukum Tetap',
+                    0 => 'Dibatalkan / Diubah',
                 ],
                 'attributes' => [
                     'class' => 'required'

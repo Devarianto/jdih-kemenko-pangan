@@ -137,7 +137,12 @@
           <tr>
             <th>{{ lang::translate('document.content.status-putusan') }}</th>
             <td>
-              <span class="category" @if (!$document->status_berlaku) style="background-color: #C25A5A;" @endif>{{ $document->front_status_berlaku }}</span>
+              @php
+                $putusanStatusStyle = (int) $document->status_berlaku === 2
+                    ? 'background-color: #d97706;'
+                    : ((int) $document->status_berlaku === 0 ? 'background-color: #C25A5A;' : '');
+              @endphp
+              <span class="category" @if($putusanStatusStyle !== '') style="{{ $putusanStatusStyle }}" @endif>{{ $document->front_status_berlaku }}</span>
             </td>
           </tr>
           <tr>

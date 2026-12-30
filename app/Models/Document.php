@@ -555,6 +555,16 @@ class Document extends Model
 
     public function getFrontStatusBerlakuAttribute()
     {
+        if ((int) $this->master_document_id === self::PUTUSAN) {
+            if ((int) $this->status_berlaku === 1) {
+                return 'Berkekuatan Hukum Tetap';
+            } elseif ((int) $this->status_berlaku === 2) {
+                return 'Belum Berkekuatan Hukum Tetap';
+            } elseif ((int) $this->status_berlaku === 0 && $this->status_berlaku !== null) {
+                return 'Dibatalkan / Diubah';
+            }
+            return '-';
+        }
         if ($this->status_berlaku == 0) {
             return lang::translate('document.status-berlaku.tidak');
         } else if ($this->status_berlaku == 1) {

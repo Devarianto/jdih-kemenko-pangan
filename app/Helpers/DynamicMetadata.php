@@ -42,6 +42,7 @@ class DynamicMetadata
         self::ensureArtikelJenisBentuk2026();
         self::ensureArtikelTglPenetapan2026();
         self::ensureClearFormationEdisi2026();
+        self::ensurePutusanAmarOptions2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -553,6 +554,55 @@ class DynamicMetadata
             \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
         } catch (\Throwable $e) {
             \Log::warning('ensureClearFormationEdisi2026 failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Tambahkan dropdown Hasil Akhir Amar Putusan pada Putusan Pengadilan (standar integrasi JDIHN).
+     */
+    public static function ensurePutusanAmarOptions2026(): void
+    {
+        $cacheKey = 'jdih_putusan_amar_options_2026_v1';
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return;
+        }
+        try {
+            $amarOptions = implode("\n", [
+                'Dikabulkan Seluruhnya',
+                'Dikabulkan Sebagian',
+                'Ditolak',
+                'Tidak Dapat Diterima',
+                'Ditarik Kembali',
+                'Gugur',
+            ]);
+
+            $field = MetadataField::firstOrCreate(
+                ['master_document_id' => \App\Models\Document::PUTUSAN, 'key' => 'hasil_amar_putusan'],
+                [
+                    'label' => 'Hasil Akhir Amar Putusan',
+                    'label_en' => 'Verdict Outcome',
+                    'type' => 'select',
+                    'options' => $amarOptions,
+                    'source_column' => null,
+                    'is_required' => false,
+                    'show_in_public' => true,
+                    'sort_id' => 15,
+                    'is_active' => true,
+                ]
+            );
+            $field->update([
+                'label' => 'Hasil Akhir Amar Putusan',
+                'label_en' => 'Verdict Outcome',
+                'type' => 'select',
+                'options' => $amarOptions,
+                'source_column' => null,
+                'show_in_public' => true,
+                'is_active' => true,
+            ]);
+
+            \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensurePutusanAmarOptions2026 failed: ' . $e->getMessage());
         }
     }
 
