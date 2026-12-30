@@ -41,6 +41,7 @@ class DynamicMetadata
         self::ensureBphnMonografiClean2026();
         self::ensureArtikelJenisBentuk2026();
         self::ensureArtikelTglPenetapan2026();
+        self::ensureClearFormationEdisi2026();
         return MetadataField::where('master_document_id', $masterId)
             ->where('is_active', 1)
             ->orderBy('sort_id')
@@ -507,6 +508,51 @@ class DynamicMetadata
             \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
         } catch (\Throwable $e) {
             \Log::warning('ensureArtikelTglPenetapan2026 failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Kosongkan seluruh isi metadata Cetakan/Edisi pada Dokumen Pembentukan PUU
+     * agar di halaman publik tampil "-" (jalan 1x otomatis).
+     */
+    public static function ensureClearFormationEdisi2026(): void
+    {
+        $cacheKey = 'jdih_clear_formation_edisi_2026_v1';
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return;
+        }
+        try {
+            $formationIds = \App\Models\Document::formationMasterIds();
+            $docIds = \DB::table('documents')
+                ->whereIn('master_document_id', $formationIds)
+                ->pluck('id')
+                ->all();
+
+            if (!empty($docIds)) {
+                if (Schema::hasColumn('documents', 'edisi')) {
+                    \DB::table('documents')
+                        ->whereIn('id', $docIds)
+                        ->update(['edisi' => null]);
+                }
+                if (Schema::hasColumn('documents_lang', 'edisi')) {
+                    \DB::table('documents_lang')
+                        ->whereIn('base_id', $docIds)
+                        ->update(['edisi' => null]);
+                }
+                $fieldIds = MetadataField::whereIn('master_document_id', $formationIds)
+                    ->whereIn('key', ['edisi', 'cetakan_edisi'])
+                    ->pluck('id')
+                    ->all();
+                if (!empty($fieldIds)) {
+                    DocumentMetadataValue::whereIn('document_id', $docIds)
+                        ->whereIn('field_id', $fieldIds)
+                        ->delete();
+                }
+            }
+
+            \Illuminate\Support\Facades\Cache::forever($cacheKey, true);
+        } catch (\Throwable $e) {
+            \Log::warning('ensureClearFormationEdisi2026 failed: ' . $e->getMessage());
         }
     }
 
