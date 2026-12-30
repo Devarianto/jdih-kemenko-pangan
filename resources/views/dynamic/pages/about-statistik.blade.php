@@ -622,117 +622,49 @@
         </div>
       </div>
 
-      {{-- SECTION 1: STATISTIK BERDASARKAN JENIS PERATURAN --}}
-      <div class="middle__subtitle" style="margin-bottom: 20px;">
-        <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px;">
-          <span style="width: 4px; height: 18px; background: #2563eb; border-radius: 2px;"></span>
-          Statistik Berdasarkan Jenis Peraturan
-        </h5>
-        <small id="text-filter-indicator" style="color: #64748b; font-size: 13px;">
-          Distribusi produk hukum berdasarkan jenis regulasi dan persentase terhadap total keseluruhan.
-        </small>
-      </div>
-
-      <div class="statistik">
-        {{-- TABLE WITH PERCENTAGE --}}
-        <div class="statistik__left content-pages" style="flex: 0 0 460px; max-width: 460px;">
-          <div id="tableStatistikWrapper" style="background: #ffffff; border-radius: 10px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.02); margin-bottom: 16px;">
-            <table id="table" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
-              <thead>
-                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
-                  <th style="padding: 12px 14px; font-size: 13px; font-weight: 600; color: #475569; width: 40px; text-align: center;">No</th>
-                  <th style="padding: 12px 14px; font-size: 13px; font-weight: 600; color: #475569; text-align: left;">Jenis Peraturan</th>
-                  <th style="padding: 12px 14px; font-size: 13px; font-weight: 600; color: #475569; width: 70px; text-align: center;">Jumlah</th>
-                  <th style="padding: 12px 14px; font-size: 13px; font-weight: 600; color: #475569; width: 120px; text-align: left;">Persentase</th>
-                </tr>
-              </thead>
-              <tbody id="stat-table-body">
-                @forelse ($stats['by_type'] as $data)
-                  <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
-                    <td style="padding: 12px 14px; text-align: center; font-size: 13px; color: #64748b;">{{ $loop->iteration }}</td>
-                    <td style="padding: 12px 14px; font-size: 13px; font-weight: 500; color: #1e293b;">
-                      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {{ $data['color'] }}; margin-right: 6px;"></span>
-                      <a href="javascript:void(0)" onclick="triggerDrilldown({{ $data['id'] }}, 'all', '{{ e($data['label']) }}')" style="color: #1e293b; text-decoration: none;">
-                        {{ $data['label'] }}
-                      </a>
-                    </td>
-                    <td style="padding: 12px 14px; text-align: center; font-weight: 600; font-size: 13px; color: #0f172a;">
-                      @if($data['count'] > 0)
-                        <button type="button" onclick="triggerDrilldown({{ $data['id'] }}, 'all', '{{ e($data['label']) }}')" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 4px; padding: 2px 8px; font-weight: 700; cursor: pointer; font-size: 12px;">
-                          {{ $data['count'] }}
-                        </button>
-                      @else
-                        0
-                      @endif
-                    </td>
-                    <td style="padding: 12px 14px;">
-                      <div style="display: flex; align-items: center; gap: 8px;">
-                        <div style="flex: 1; height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden;">
-                          <div style="width: {{ $data['percentage'] }}%; height: 100%; background: {{ $data['color'] }}; border-radius: 3px;"></div>
-                        </div>
-                        <span style="font-size: 12px; font-weight: 600; color: #475569; min-width: 38px; text-align: right;">{{ $data['percentage'] }}%</span>
-                      </div>
-                    </td>
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="4" style="padding: 24px; text-align: center; color: #94a3b8; font-size: 13px;">Tidak ada data dokumen ditemukan.</td>
-                  </tr>
-                @endforelse
-              </tbody>
-            </table>
+      {{-- SECTION 2A: TOTAL PUU & DISTRIBUSI PUU PER TAHUN (Gaya Bapanas / Standar BPHN) --}}
+      <div class="bphn-top-grid">
+        <div class="bphn-card">
+          <div class="bphn-card__header">
+            <span class="bphn-card__icon" style="background: #2563eb;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            Total PUU
           </div>
-
-          <button 
-            type="button"
-            class="button-outline button-icon"
-            onclick="downloadChartHTML('tableStatistikWrapper', 'tabel-statistik-jenis-peraturan.png')"
-            style="width: 100%; justify-content: center; font-size: 13px; padding: 10px 16px;"
-          >
-            {{ lang::translate('about-statistik.download.table') }} <i class="wa-icon wa-ic-download-solid"></i>
-          </button>
-        </div>
-
-        {{-- CHART 1: BY TYPE --}}
-        <div class="statistik__right" style="flex: 0 0 calc(100% - 460px); max-width: calc(100% - 460px); padding-left: 35px; padding-top: 0;">
-          <div id="chartPeraturanWrapper" class="chart" style="background: #ffffff; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 4px 15px rgba(0,0,0,0.02); margin-bottom: 16px; min-height: 380px;">
-            <canvas id="chartPeraturan"></canvas>
+          <div class="bphn-card__body">
+            <div id="stat-puu-total-card" style="font-size: 40px; font-weight: 800; color: #0f172a; line-height: 1.05;">
+              {{ number_format($stats['summary']['total_documents']) }}
+            </div>
+            <div style="font-size: 12.5px; color: #64748b; margin: 4px 0 14px;">Peraturan perundang-undangan</div>
+            <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.03em;">Rincian per Jenis</div>
+            <div id="puu-type-pills">
+              @forelse ($stats['by_type'] as $data)
+                @if($data['count'] > 0)
+                  <button type="button" onclick="triggerDrilldown({{ $data['id'] }}, document.getElementById('filter-tahun').value, '{{ e($data['label']) }}')" class="bphn-pill-row" style="width: 100%; cursor: pointer; text-align: left; font-family: inherit;">
+                    <span>{{ $data['label'] }}</span>
+                    <span class="bphn-pill-badge" style="background: {{ $data['color'] }};">{{ $data['count'] }}</span>
+                  </button>
+                @endif
+              @empty
+                <div style="padding: 12px; text-align: center; color: #94a3b8; font-size: 13px;">Tidak ada data dokumen ditemukan.</div>
+              @endforelse
+            </div>
           </div>
-          <button 
-            type="button"
-            class="button-outline button-icon"
-            onclick="downloadChartHTML('chartPeraturanWrapper', 'grafik-distribusi-jenis-peraturan.png')"
-            style="font-size: 13px; padding: 10px 16px;"
-          >
-            {{ lang::translate('about-statistik.download.chart-peraturan') }} <i class="wa-icon wa-ic-download-solid"></i>
-          </button>
-        </div>
-      </div>
-
-      {{-- SECTION 2: STATISTIK BERDASARKAN TAHUN --}}
-      <div class="chart-year" style="margin-top: 60px;">
-        <div class="middle__subtitle" style="margin-bottom: 20px;">
-          <h5 style="font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px;">
-            <span style="width: 4px; height: 18px; background: #0d6efd; border-radius: 2px;"></span>
-            Statistik Tren Tahunan Produk Hukum
-          </h5>
-          <p style="margin-bottom: 0; color: #64748b; font-size: 13px;">
-            Jumlah dan perbandingan status keberlakuan dokumen (Berlaku vs Tidak Berlaku) dari tahun ke tahun.
-          </p>
         </div>
 
-        <div id="statusChartWrapper" class="chart" style="background: #ffffff; padding: 24px; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 4px 15px rgba(0,0,0,0.02); height: 420px; margin-bottom: 16px;">
-          <canvas id="statusChart"></canvas>
+        <div class="bphn-card" id="statusChartWrapper">
+          <div class="bphn-card__header">
+            <span class="bphn-card__icon" style="background: #0d6efd;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            Distribusi PUU per Tahun
+          </div>
+          <div class="bphn-card__body">
+            <div style="height: 310px; position: relative;">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
         </div>
-
-        <button
-          type="button"
-          onclick="downloadChartHTML('statusChartWrapper', 'grafik-tren-tahunan.png')" 
-          class="button-outline button-icon"
-          style="font-size: 13px; padding: 10px 16px;"
-        >
-          {{ lang::translate('about-statistik.download.chart-produk-hukum') }} <i class="wa-icon wa-ic-download-solid"></i>
-        </button>
       </div>
 
       {{-- SECTION 2B: KOMPOSISI JENIS & STATUS KEBERLAKUAN PUU --}}
@@ -1448,8 +1380,10 @@
       }
 
       function initChartPeraturan(byTypeData) {
+        const el = document.getElementById('chartPeraturan');
+        if (!el) return;
         const tc = getStatChartColors();
-        const ctx = document.getElementById('chartPeraturan').getContext('2d');
+        const ctx = el.getContext('2d');
         const displayData = byTypeData.filter(item => item.count > 0);
         const labels = displayData.map(item => item.label);
         const counts = displayData.map(item => item.count);
@@ -1529,11 +1463,12 @@
       }
 
       function initChartStatus(byYearData) {
+        const el2 = document.getElementById('statusChart');
+        if (!el2) return;
         const tc = getStatChartColors();
-        const ctx2 = document.getElementById('statusChart').getContext('2d');
+        const ctx2 = el2.getContext('2d');
         const labels = byYearData.map(item => item.year);
-        const berlakuData = byYearData.map(item => item.berlaku_count);
-        const tidakBerlakuData = byYearData.map(item => item.tidak_berlaku_count);
+        const totalData = byYearData.map(item => item.total_count ?? ((item.berlaku_count || 0) + (item.tidak_berlaku_count || 0)));
 
         if (chartStatus) chartStatus.destroy();
 
@@ -1543,16 +1478,11 @@
             labels: labels.length ? labels : ['-'],
             datasets: [
               {
-                label: "Berlaku",
-                data: berlakuData.length ? berlakuData : [0],
+                label: "Jumlah PUU",
+                data: totalData.length ? totalData : [0],
                 backgroundColor: "#2563eb",
-                borderRadius: 6
-              },
-              {
-                label: "Tidak Berlaku",
-                data: tidakBerlakuData.length ? tidakBerlakuData : [0],
-                backgroundColor: "#ef4444",
-                borderRadius: 6
+                borderRadius: 6,
+                borderSkipped: false
               }
             ]
           },
@@ -1564,13 +1494,16 @@
               y: { beginAtZero: true, grid: { color: tc.grid }, ticks: { precision: 0, font: { size: 11 }, color: tc.yTick } }
             },
             plugins: {
-              legend: { position: "bottom", labels: { color: tc.legend } },
+              legend: { display: false },
               tooltip: {
                 backgroundColor: 'rgba(15, 23, 42, 0.95)',
                 titleColor: '#ffffff',
                 bodyColor: '#e2e8f0',
                 padding: 12,
-                cornerRadius: 8
+                cornerRadius: 8,
+                callbacks: {
+                  label: (ctx) => ` ${ctx.raw || 0} peraturan`
+                }
               }
             },
             onClick: (event, elements) => {
@@ -1658,37 +1591,60 @@
         document.getElementById('stat-kpi-tidak-berlaku-badge').textContent = data.summary.status_tidak_berlaku.percentage + '%';
         document.getElementById('stat-kpi-tidak-berlaku-count').innerHTML = data.summary.status_tidak_berlaku.count + ' <span style="font-size: 11px; font-weight: 400; color: #64748b;">dok</span>';
 
-        const tbody = document.getElementById('stat-table-body');
-        tbody.innerHTML = '';
+        const totalCardEl = document.getElementById('stat-puu-total-card');
+        if (totalCardEl) totalCardEl.textContent = Number(data.summary.total_documents).toLocaleString();
 
-        if (!data.by_type || data.by_type.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="padding: 24px; text-align: center; color: #94a3b8; font-size: 13px;">Tidak ada data dokumen ditemukan.</td></tr>';
-        } else {
-          data.by_type.forEach((item, idx) => {
-            const tr = document.createElement('tr');
-            tr.style.borderBottom = '1px solid #f1f5f9';
-            tr.innerHTML = `
-              <td style="padding: 12px 14px; text-align: center; font-size: 13px; color: #64748b;">${idx + 1}</td>
-              <td style="padding: 12px 14px; font-size: 13px; font-weight: 500; color: #1e293b;">
-                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${item.color}; margin-right: 6px;"></span>
-                <a href="javascript:void(0)" onclick="triggerDrilldown(${item.id}, 'all', '${item.label.replace(/'/g, "\\'")}')" style="color: #1e293b; text-decoration: none;">
-                  ${item.label}
-                </a>
-              </td>
-              <td style="padding: 12px 14px; text-align: center; font-weight: 600; font-size: 13px; color: #0f172a;">
-                ${item.count > 0 ? `<button type="button" onclick="triggerDrilldown(${item.id}, 'all', '${item.label.replace(/'/g, "\\'")}')" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 4px; padding: 2px 8px; font-weight: 700; cursor: pointer; font-size: 12px;">${item.count}</button>` : '0'}
-              </td>
-              <td style="padding: 12px 14px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="flex: 1; height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden;">
-                    <div style="width: ${item.percentage}%; height: 100%; background: ${item.color}; border-radius: 3px;"></div>
+        const pillsBox = document.getElementById('puu-type-pills');
+        if (pillsBox) {
+          pillsBox.innerHTML = '';
+          const nonZero = (data.by_type || []).filter(i => i.count > 0);
+          if (!nonZero.length) {
+            pillsBox.innerHTML = '<div style="padding: 12px; text-align: center; color: #94a3b8; font-size: 13px;">Tidak ada data dokumen ditemukan.</div>';
+          } else {
+            nonZero.forEach(item => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'bphn-pill-row';
+              btn.style.cssText = 'width: 100%; cursor: pointer; text-align: left; font-family: inherit;';
+              btn.onclick = () => triggerDrilldown(item.id, document.getElementById('filter-tahun').value, item.label);
+              btn.innerHTML = `<span>${item.label}</span><span class="bphn-pill-badge" style="background: ${item.color};">${item.count}</span>`;
+              pillsBox.appendChild(btn);
+            });
+          }
+        }
+
+        const tbody = document.getElementById('stat-table-body');
+        if (tbody) {
+          tbody.innerHTML = '';
+          if (!data.by_type || data.by_type.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="padding: 24px; text-align: center; color: #94a3b8; font-size: 13px;">Tidak ada data dokumen ditemukan.</td></tr>';
+          } else {
+            data.by_type.forEach((item, idx) => {
+              const tr = document.createElement('tr');
+              tr.style.borderBottom = '1px solid #f1f5f9';
+              tr.innerHTML = `
+                <td style="padding: 12px 14px; text-align: center; font-size: 13px; color: #64748b;">${idx + 1}</td>
+                <td style="padding: 12px 14px; font-size: 13px; font-weight: 500; color: #1e293b;">
+                  <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${item.color}; margin-right: 6px;"></span>
+                  <a href="javascript:void(0)" onclick="triggerDrilldown(${item.id}, 'all', '${item.label.replace(/'/g, "\\'")}')" style="color: #1e293b; text-decoration: none;">
+                    ${item.label}
+                  </a>
+                </td>
+                <td style="padding: 12px 14px; text-align: center; font-weight: 600; font-size: 13px; color: #0f172a;">
+                  ${item.count > 0 ? `<button type="button" onclick="triggerDrilldown(${item.id}, 'all', '${item.label.replace(/'/g, "\\'")}')" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 4px; padding: 2px 8px; font-weight: 700; cursor: pointer; font-size: 12px;">${item.count}</button>` : '0'}
+                </td>
+                <td style="padding: 12px 14px;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="flex: 1; height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden;">
+                      <div style="width: ${item.percentage}%; height: 100%; background: ${item.color}; border-radius: 3px;"></div>
+                    </div>
+                    <span style="font-size: 12px; font-weight: 600; color: #475569; min-width: 38px; text-align: right;">${item.percentage}%</span>
                   </div>
-                  <span style="font-size: 12px; font-weight: 600; color: #475569; min-width: 38px; text-align: right;">${item.percentage}%</span>
-                </div>
-              </td>
-            `;
-            tbody.appendChild(tr);
-          });
+                </td>
+              `;
+              tbody.appendChild(tr);
+            });
+          }
         }
 
         initChartPeraturan(data.by_type);
