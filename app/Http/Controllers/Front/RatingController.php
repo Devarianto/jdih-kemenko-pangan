@@ -15,13 +15,25 @@ class RatingController extends Controller
 {
     public function postSubmit(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        // Honeypot anti-spam sederhana (jika terisi oleh bot, abaikan diam-diam)
+        if (trim((string) $request->input('website_url', '')) !== '') {
+            return redirect()->back()->withSuccess('success submit');
+        }
+
+        $rules = [
             'rating' => 'required|integer|min:1|max:5',
             'name' => 'required|string|max:255|rejectxss',
             'email' => 'required|custom_email|max:225',
             'comment' => 'required|string|rejectxss|max:500',
-            'g-recaptcha-response' => 'required|recaptcha'
-        ], [], [
+        ];
+
+        $hasRecaptcha = !empty(config('cadmin.cadmin.recaptcha.key'))
+            && !empty(config('cadmin.cadmin.recaptcha.secret'));
+        if ($hasRecaptcha) {
+            $rules['g-recaptcha-response'] = 'required|recaptcha';
+        }
+
+        $validator = Validator::make($request->all(), $rules, [], [
             'rating' => lang::translate('home.rating.popup.form.title.rating'),
             'name' => lang::translate('home.rating.popup.form.title.name'),
             'email' => lang::translate('home.rating.popup.form.title.email'),
@@ -29,7 +41,7 @@ class RatingController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
+            return redirect()->back()->withErrors($validator)->withInput()->with('open_rating_popup', true);
         }
 
         $rating = new Rating;

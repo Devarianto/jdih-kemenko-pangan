@@ -606,6 +606,7 @@
         <h6>{{ lang::translate('home.rating.popup.title') }}</h6>
         <form action="{{ lang::url('rating/submit') }}" id="form-rating" method="POST">
           @csrf
+          <input type="text" name="website_url" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" aria-hidden="true">
           <div class="row row-wrap">
             <div class="column column-100">
               <label for="">{{ lang::translate('home.rating.popup.form.title.rating') }}<i>*</i></label>
@@ -640,7 +641,7 @@
                     <path id="star" d="M12.539,1.515a.8.8,0,0,1,1.444,0L17.05,7.951a.8.8,0,0,0,.624.45l7.138.884a.8.8,0,0,1,.445,1.381L20.025,15.5a.8.8,0,0,0-.242.74L21.133,23.2a.8.8,0,0,1-1.167.856l-6.324-3.432a.8.8,0,0,0-.763,0L6.555,24.055A.8.8,0,0,1,5.388,23.2l1.351-6.956A.8.8,0,0,0,6.5,15.5L1.265,10.667A.8.8,0,0,1,1.71,9.285L8.847,8.4a.8.8,0,0,0,.624-.45Z" fill="#e6e6e6"/>
                 </svg>
                 </label>
-                <div class="supporting-text">@error('name'){{ $message }}@enderror</div>
+                <div class="supporting-text">@error('rating'){{ $message }}@enderror</div>
               </div>
             </div>
             <div class="column column-100">
@@ -658,10 +659,12 @@
               <textarea name="comment" class="required" maxlength="500" placeholder="{{ lang::translate('home.rating.popup.form.placeholder.comment') }}"></textarea>
               <div class="supporting-text">@error('comment'){{ $message }}@enderror</div>
             </div>
+            @if(!empty(config('cadmin.cadmin.recaptcha.key')) && !empty(config('cadmin.cadmin.recaptcha.secret')))
             <div class="column column-100 recaptcha-validate">
               <div class="recaptcha-container"></div>
               <div class="supporting-text">@error('g-recaptcha-response'){{ $message }}@enderror</div>
             </div>
+            @endif
             <div class="column column-100">
               <button type="submit" class="button button-gradient">{{ lang::translate('home.rating.popup.form.button') }}</button>
             </div>
@@ -1103,6 +1106,8 @@
       document.addEventListener("DOMContentLoaded", function(event) { 
         @if (Session::has('success'))
         openPopup('#popup-center');
+        @elseif (Session::has('open_rating_popup') || $errors->hasAny(['rating', 'name', 'email', 'comment', 'g-recaptcha-response']))
+        openPopup('#popup-rating');
         @else
         @if($popup->active == 'yes')
           @if($popup->sessionDisplay == 'yes')
@@ -1476,7 +1481,7 @@
             }
           });
 
-          const recaptchaField = document.querySelector(".recaptcha-validate textarea[name='g-recaptcha-response']");
+          const recaptchaField = this.querySelector(".recaptcha-validate textarea[name='g-recaptcha-response']");
           if (recaptchaField) {
               const recaptchaValue = recaptchaField.value.trim();
 
