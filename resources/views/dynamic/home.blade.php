@@ -1319,26 +1319,24 @@
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         const ctx = $("#statusChart");
-        new Chart(ctx, {
+        const isDarkHome = () => document.documentElement.getAttribute('data-theme') === 'dark';
+        const homePuuByYear = @json($home_puu_stats['by_year'] ?? []);
+        const homeChartLabels = homePuuByYear.length ? homePuuByYear.map(i => i.year) : @json($get_chart['berlaku']['year']);
+        const homeChartTotals = homePuuByYear.length ? homePuuByYear.map(i => i.total_count) : @json($get_chart['berlaku']['data']);
+
+        const homeStatChart = new Chart(ctx, {
           type: "bar",
           data: {
-            labels: @json($get_chart['berlaku']['year']),
+            labels: homeChartLabels,
             datasets: [
               {
-                label: "{{ lang::translate('home.chart.berlaku') }}",
-                data: @json($get_chart['berlaku']['data']),
-                backgroundColor: "#2063D2",
-                borderRadius: 8,
-                barPercentage: 0.8,
-                categoryPercentage: 0.8
-              },
-              {
-                label: "{{ lang::translate('home.chart.tidak-berlaku') }}",
-                data: @json($get_chart['tidak-berlaku']['data']),
-                backgroundColor: "#8DB7FF",
-                borderRadius: 8,
-                barPercentage: 0.8,
-                categoryPercentage: 0.8
+                label: "Jumlah PUU",
+                data: homeChartTotals,
+                backgroundColor: "#2563eb",
+                borderRadius: 6,
+                borderSkipped: false,
+                barPercentage: 0.65,
+                categoryPercentage: 0.75
               }
             ]
           },
@@ -1348,33 +1346,31 @@
             scales: {
               x: {
                 grid: {
-                  color: "#E5E7EB", // Warna garis halus
-                  drawBorder: false,
-                  offset: false
+                  display: false
                 },
                 ticks: {
                   font: {
-                    size: 14
+                    size: 12,
+                    weight: '500'
                   },
-                  color: "#333"
+                  color: isDarkHome() ? '#cbd5e1' : '#334155'
                 },
                 border: {
                   display: true,
-                  color: "#000"
+                  color: isDarkHome() ? 'rgba(148,163,184,0.25)' : '#cbd5e1'
                 }
               },
               y: {
                 beginAtZero: true,
-                max: 100,
                 grid: {
-                  color: "#E5E7EB"
+                  color: isDarkHome() ? 'rgba(148,163,184,0.14)' : '#f1f5f9'
                 },
                 ticks: {
-                  stepSize: 20,
+                  precision: 0,
                   font: {
-                    size: 13
+                    size: 12
                   },
-                  color: "#333"
+                  color: isDarkHome() ? '#94a3b8' : '#64748b'
                 },
                 border: {
                   display: false
@@ -1382,24 +1378,31 @@
               }
             },
             plugins: {
-            legend: {
-              position: "bottom",
-              align:"start",
-              labels: {
-                usePointStyle: true,
-                pointStyle: "circle",
-                boxWidth: 11,
-                boxHeight: 11,
-                textAlign: "left",
-                padding: 20,
-                font: { size: 11 },
-                color: "#373737",
-                boxPadding: 6  
+              legend: {
+                display: false
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                titleColor: '#ffffff',
+                bodyColor: '#e2e8f0',
+                padding: 10,
+                cornerRadius: 8,
+                callbacks: {
+                  label: (c) => ` ${c.raw || 0} peraturan`
+                }
               }
             }
           }
-          }
         });
+
+        new MutationObserver(() => {
+          const dark = isDarkHome();
+          homeStatChart.options.scales.x.ticks.color = dark ? '#cbd5e1' : '#334155';
+          homeStatChart.options.scales.x.border.color = dark ? 'rgba(148,163,184,0.25)' : '#cbd5e1';
+          homeStatChart.options.scales.y.ticks.color = dark ? '#94a3b8' : '#64748b';
+          homeStatChart.options.scales.y.grid.color = dark ? 'rgba(148,163,184,0.14)' : '#f1f5f9';
+          homeStatChart.update('none');
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         document.getElementById("form-rating").addEventListener("submit", function (e) {
           let valid = true;

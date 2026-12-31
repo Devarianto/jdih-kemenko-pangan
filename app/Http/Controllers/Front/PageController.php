@@ -145,6 +145,7 @@ class PageController extends Controller
         sort($arr_years);
 
         $get_chart = $this->getChartStatistic($arr_years);
+        $home_puu_stats = StatisticController::getStatisticsData();
 
         $menu_statistic = Menu::fe()->whereIsActive(1)->where('type', 'about-statistik')->first();
 
@@ -192,7 +193,7 @@ class PageController extends Controller
             'artikel_count', 'rancangan_count',
             'menus', 'popular_documents', 
             'gallery_image', 'gallery_video', 
-            'get_chart', 'menu_statistic',
+            'get_chart', 'home_puu_stats', 'menu_statistic',
             'total_rating', 'avg_rating', 'rating', 'home', 'rule_types', 'rule_themes', 'year_peraturan', 'popup'));
     }
 
